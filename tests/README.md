@@ -1,0 +1,17 @@
+# tests
+
+Run from the repo root:
+
+```bash
+pytest                                     # fast tests, no model download
+TEXTALIGN_SLOW=1 pytest tests/test_stable_ts.py   # real alignment with Whisper tiny
+```
+
+| File | What it checks |
+|------|----------------|
+| `test_text.py` | Sentence splitting (abbreviations, quotes, decimals, Persian `؟`) and word offsets |
+| `test_mapping.py` | Mapping aligner times onto the user's words when tokenisation differs |
+| `test_pipeline_export.py` | Sentences vs. pause-based phrases, the placeholder engine on the sample clip, SRT/VTT/JSON format |
+| `test_recorded.py` | The whole pipeline on real stable-ts output saved earlier (`outputs/alignment.json`) |
+| `test_api.py` | The FastAPI endpoints, using the placeholder engine |
+| `test_stable_ts.py` | Real alignment of the sample clip (skipped unless `TEXTALIGN_SLOW=1`) |

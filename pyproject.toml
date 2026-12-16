@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "textalign"
+version = "0.1.0"
+description = "Align a transcript to speech and get word and sentence timings, with a small web app."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Mostafa Rezaee" }]
+dependencies = []
+
+[project.optional-dependencies]
+align = ["stable-ts"]
+app = ["fastapi", "uvicorn[standard]", "python-multipart"]
+dev = ["pytest", "httpx"]
+
+[project.scripts]
+textalign = "textalign.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+markers = ["slow: downloads a Whisper model and runs real alignment (set TEXTALIGN_SLOW=1)"]

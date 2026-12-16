@@ -2,10 +2,47 @@
 
 **Task:** given an audio recording and its transcript, return the start and end time of each word (or phone).
 
-This repo has two parts:
+This repo has three parts:
 
-1. A short **timeline** of when forced alignment became usable by an ordinary engineer.
-2. A **demo notebook** that aligns one standard audio clip with its known transcript using the simplest tool available today.
+1. A **web app** (and Python package `textalign`): upload audio and its transcript, get sentence- and word-level times, watch the current sentence and word light up while the audio plays, and export SRT, WebVTT or JSON.
+2. A short **timeline** of when forced alignment became usable by an ordinary engineer.
+3. A **demo notebook** that aligns one standard audio clip with its known transcript using the simplest tool available today.
+
+## App
+
+What it does:
+
+- **Input:** an audio file (WAV, MP3, M4A, FLAC, ...) and the exact transcript, in any language Whisper supports.
+- **Alignment:** forced alignment with [stable-ts](https://github.com/jianfch/stable-ts) on a Whisper model (`tiny`, `base` or `small`; runs on CPU). No training.
+- **Sentences:** split from the transcript's punctuation (`. ! ? ؟ …`, abbreviations handled). Text with no punctuation is grouped into phrases at pauses.
+- **Playback:** the current sentence and word are highlighted as the audio plays; click any sentence to jump to it. Right-to-left text is shown right to left.
+- **Export:** sentence-level SRT and VTT, word-level SRT, full JSON.
+
+Architecture: `src/textalign/` is the pipeline as a plain Python package (text splitting, aligner back-ends, mapping times back onto the user's words, export). `app/main.py` is a FastAPI layer over it, and `app/static/` is a single page in plain JavaScript with no build step. If the page is served without the Python API, it falls back to a read-only demo of the bundled clip.
+
+### Run it locally
+
+```bash
+conda env create -f environment.yml      # or: conda env update -f environment.yml
+conda activate text-audio-alignment
+pip install -e .
+uvicorn app.main:app --reload
+# open http://127.0.0.1:8000 and press "Try the sample clip", then "Align"
+```
+
+The first alignment downloads the Whisper model (about 75 MB for `tiny`, 140 MB for `base`).
+
+Command line, without the web page:
+
+```bash
+textalign data/sample.wav data/sample.txt --out outputs/ --model base
+```
+
+Tests: `pytest` (fast, no model) and `TEXTALIGN_SLOW=1 pytest tests/test_stable_ts.py` (real alignment).
+
+### Hosting
+
+The aligner needs PyTorch and a Whisper model, which is far beyond the size limit of a Vercel serverless function, so the full app runs locally. The page alone can be served by any static host (a `vercel.json` is included); there it shows the read-only demo. A free Hugging Face Space (Docker) is the natural next step for a public version with real alignment.
 
 ## Perspective
 
@@ -86,12 +123,17 @@ Tested with stable-ts 2.19.1 on Python 3.11.18, Windows 11 (conda env from `envi
 
 ```
 text-audio-alignment/
-├── README.md          # this file: timeline + demo
+├── README.md          # this file: app, timeline, demo
 ├── CLAUDE.md          # rules for Claude Code
 ├── STATUS.md          # what was run, what failed, what is unverified
+├── pyproject.toml     # the textalign package and its `textalign` command
 ├── requirements.txt   # Python packages (pip)
 ├── environment.yml    # conda environment: python, ffmpeg + requirements.txt
+├── vercel.json        # static hosting of the page (read-only demo)
 ├── demo.ipynb
+├── src/textalign/     # alignment pipeline: text, aligners, mapping, export
+├── app/               # FastAPI server (main.py) and the page (static/)
+├── tests/             # pytest suite
 ├── data/
 │   ├── sample.wav     # LibriSpeech dev-clean utterance, CC BY 4.0
 │   ├── sample.txt     # exact transcript of the clip
