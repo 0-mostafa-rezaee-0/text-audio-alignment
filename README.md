@@ -1,8 +1,12 @@
 # Text–Audio Forced Alignment
 
+[![tests](https://github.com/0-mostafa-rezaee-0/text-audio-alignment/actions/workflows/tests.yml/badge.svg)](https://github.com/0-mostafa-rezaee-0/text-audio-alignment/actions/workflows/tests.yml)
+
 **Task:** given an audio recording and its transcript, return the start and end time of each word (or phone).
 
 **Live demo (read-only):** https://text-audio-alignment.vercel.app
+
+![The demo highlighting the current phrase and word while the clip plays](docs/demo.png)
 
 This repo has three parts:
 
@@ -21,6 +25,14 @@ What it does:
 - **Export:** sentence-level SRT and VTT, word-level SRT, full JSON.
 
 Architecture: `src/textalign/` is the pipeline as a plain Python package (text splitting, aligner back-ends, mapping times back onto the user's words, export). `app/main.py` is a FastAPI layer over it, and `app/static/` is a single page in plain JavaScript with no build step. If the page is served without the Python API, it falls back to a read-only demo of the bundled clip.
+
+### How it works
+
+1. **Split the transcript.** The text is cut into sentences at `. ! ? ؟ …` (abbreviations such as "Dr." and initials are not treated as sentence ends) and into words, keeping each word's character position in the original text.
+2. **Align.** stable-ts runs Whisper in forced-alignment mode: instead of guessing the words, it is given the transcript and finds when each word is spoken. No model is trained.
+3. **Map times back.** The aligner may change case, split or join words. Its words are matched to the user's words character by character, so every original word gets a start and end time. A word with no match borrows the time of its neighbour and is flagged.
+4. **Group.** A sentence starts at its first word and ends at its last. If the text has no punctuation, words are grouped into phrases at pauses longer than 0.35 s.
+5. **Play and export.** In the browser, the current sentence and word are found by binary search on every animation frame and highlighted. Times are exported as SRT, WebVTT or JSON.
 
 ### Run it locally
 
@@ -132,6 +144,8 @@ text-audio-alignment/
 ├── requirements.txt   # Python packages (pip)
 ├── environment.yml    # conda environment: python, ffmpeg + requirements.txt
 ├── vercel.json        # static hosting of the page (read-only demo)
+├── .github/workflows/ # CI: runs the tests on every push
+├── docs/              # screenshot used in this README
 ├── demo.ipynb
 ├── src/textalign/     # alignment pipeline: text, aligners, mapping, export
 ├── app/               # FastAPI server (main.py) and the page (static/)
