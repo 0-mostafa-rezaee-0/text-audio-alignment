@@ -177,13 +177,22 @@ document.querySelectorAll("[data-export]").forEach((b) => b.addEventListener("cl
 requestAnimationFrame(tick);
 
 // Static hosting (no Python API): show the bundled, pre-computed demo instead.
+const DEMO_CDN = "https://cdn.jsdelivr.net/gh/0-mostafa-rezaee-0/text-audio-alignment@main/app/static/demo/";
 async function startDemoMode() {
   document.body.classList.add("demo");
   $("#demo-banner").classList.remove("hidden");
   for (const el of $("#form").elements) el.disabled = true;
-  const data = await (await fetch("demo/sample.json")).json();
+  // Files next to the page first; if the host serves only the page, read them
+  // from the public GitHub repo through the jsDelivr CDN.
+  let base = "demo/";
+  let res = await fetch(base + "sample.json").catch(() => null);
+  if (!res || !res.ok) {
+    base = DEMO_CDN;
+    res = await fetch(base + "sample.json");
+  }
+  const data = await res.json();
   $("#text").value = data.text;
-  state.audioUrl = "demo/sample.ogg";
+  state.audioUrl = base + "sample.ogg";
   render(data);
 }
 
