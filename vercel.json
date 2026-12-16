@@ -1,11 +1,5 @@
 {
-  "builds": [
-    { "src": "app/static/**", "use": "@vercel/static" },
-    { "src": "data/sample.wav", "use": "@vercel/static" }
-  ],
-  "routes": [
-    { "src": "/", "dest": "/app/static/index.html" },
-    { "src": "/demo/sample.wav", "dest": "/data/sample.wav" },
-    { "src": "/(.*)", "dest": "/app/static/$1" }
-  ]
+  "buildCommand": "",
+  "outputDirectory": "app/static",
+  "framework": null
 }
