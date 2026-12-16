@@ -2,8 +2,8 @@
 
 Writes ``app/static/demo/sample.json``: the alignment of the bundled clip,
 made from the real stable-ts output in ``outputs/alignment.json``. The audio
-itself is not copied; ``vercel.json`` serves ``data/sample.wav`` at
-``/demo/sample.wav``, so a static host can show a working read-only demo.
+is a small Opus copy of the clip (``sample.ogg``, see the README in that
+folder), so a static host can show a working read-only demo.
 
     python app/build_demo.py
 """

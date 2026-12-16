@@ -183,7 +183,7 @@ async function startDemoMode() {
   for (const el of $("#form").elements) el.disabled = true;
   const data = await (await fetch("demo/sample.json")).json();
   $("#text").value = data.text;
-  state.audioUrl = "demo/sample.wav";
+  state.audioUrl = "demo/sample.ogg";
   render(data);
 }
 
