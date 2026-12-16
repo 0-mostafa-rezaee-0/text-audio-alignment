@@ -2,6 +2,8 @@
 
 **Task:** given an audio recording and its transcript, return the start and end time of each word (or phone).
 
+**Live demo (read-only):** https://text-audio-alignment.vercel.app
+
 This repo has three parts:
 
 1. A **web app** (and Python package `textalign`): upload audio and its transcript, get sentence- and word-level times, watch the current sentence and word light up while the audio plays, and export SRT, WebVTT or JSON.
@@ -42,7 +44,7 @@ Tests: `pytest` (fast, no model) and `TEXTALIGN_SLOW=1 pytest tests/test_stable_
 
 ### Hosting
 
-The aligner needs PyTorch and a Whisper model, which is far beyond the size limit of a Vercel serverless function, so the full app runs locally. The page alone can be served by any static host (a `vercel.json` is included); there it shows the read-only demo. A free Hugging Face Space (Docker) is the natural next step for a public version with real alignment.
+The aligner needs PyTorch and a Whisper model, which is far beyond the size limit of a Vercel serverless function, so the full app runs locally. The page alone can be served by any static host (a `vercel.json` is included); there it shows the read-only demo, which is live at https://text-audio-alignment.vercel.app (free Vercel Hobby). A free Hugging Face Space (Docker) is the natural next step for a public version with real alignment.
 
 ## Perspective
 
