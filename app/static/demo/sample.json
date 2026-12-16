@@ -1,0 +1,298 @@
+{
+ "duration": 12.485,
+ "language": "en",
+ "engine": "stable-ts (recorded output)",
+ "unit": "phrase",
+ "notes": [],
+ "sentences": [
+  {
+   "index": 0,
+   "text": "HE TELLS US THAT AT THIS FESTIVE SEASON OF THE YEAR",
+   "start": 0.0,
+   "end": 3.82,
+   "first_word": 0,
+   "last_word": 10
+  },
+  {
+   "index": 1,
+   "text": "WITH CHRISTMAS AND ROAST BEEF LOOMING BEFORE US SIMILES DRAWN FROM EATING AND ITS",
+   "start": 4.22,
+   "end": 9.6,
+   "first_word": 11,
+   "last_word": 24
+  },
+  {
+   "index": 2,
+   "text": "RESULTS OCCUR MOST READILY TO THE MIND",
+   "start": 9.6,
+   "end": 11.86,
+   "first_word": 25,
+   "last_word": 31
+  }
+ ],
+ "words": [
+  {
+   "index": 0,
+   "text": "HE",
+   "start": 0.0,
+   "end": 0.66,
+   "sentence": 0,
+   "interpolated": false
+  },
+  {
+   "index": 1,
+   "text": "TELLS",
+   "start": 0.68,
+   "end": 1.02,
+   "sentence": 0,
+   "interpolated": false
+  },
+  {
+   "index": 2,
+   "text": "US",
+   "start": 1.02,
+   "end": 1.14,
+   "sentence": 0,
+   "interpolated": false
+  },
+  {
+   "index": 3,
+   "text": "THAT",
+   "start": 1.14,
+   "end": 1.48,
+   "sentence": 0,
+   "interpolated": false
+  },
+  {
+   "index": 4,
+   "text": "AT",
+   "start": 1.48,
+   "end": 1.74,
+   "sentence": 0,
+   "interpolated": false
+  },
+  {
+   "index": 5,
+   "text": "THIS",
+   "start": 1.74,
+   "end": 2.04,
+   "sentence": 0,
+   "interpolated": false
+  },
+  {
+   "index": 6,
+   "text": "FESTIVE",
+   "start": 2.04,
+   "end": 2.52,
+   "sentence": 0,
+   "interpolated": false
+  },
+  {
+   "index": 7,
+   "text": "SEASON",
+   "start": 2.52,
+   "end": 2.94,
+   "sentence": 0,
+   "interpolated": false
+  },
+  {
+   "index": 8,
+   "text": "OF",
+   "start": 2.94,
+   "end": 3.18,
+   "sentence": 0,
+   "interpolated": false
+  },
+  {
+   "index": 9,
+   "text": "THE",
+   "start": 3.22,
+   "end": 3.32,
+   "sentence": 0,
+   "interpolated": false
+  },
+  {
+   "index": 10,
+   "text": "YEAR",
+   "start": 3.32,
+   "end": 3.82,
+   "sentence": 0,
+   "interpolated": false
+  },
+  {
+   "index": 11,
+   "text": "WITH",
+   "start": 4.22,
+   "end": 4.36,
+   "sentence": 1,
+   "interpolated": false
+  },
+  {
+   "index": 12,
+   "text": "CHRISTMAS",
+   "start": 4.36,
+   "end": 4.86,
+   "sentence": 1,
+   "interpolated": false
+  },
+  {
+   "index": 13,
+   "text": "AND",
+   "start": 4.86,
+   "end": 5.1,
+   "sentence": 1,
+   "interpolated": false
+  },
+  {
+   "index": 14,
+   "text": "ROAST",
+   "start": 5.1,
+   "end": 5.46,
+   "sentence": 1,
+   "interpolated": false
+  },
+  {
+   "index": 15,
+   "text": "BEEF",
+   "start": 5.46,
+   "end": 5.84,
+   "sentence": 1,
+   "interpolated": false
+  },
+  {
+   "index": 16,
+   "text": "LOOMING",
+   "start": 5.84,
+   "end": 6.26,
+   "sentence": 1,
+   "interpolated": false
+  },
+  {
+   "index": 17,
+   "text": "BEFORE",
+   "start": 6.26,
+   "end": 6.58,
+   "sentence": 1,
+   "interpolated": false
+  },
+  {
+   "index": 18,
+   "text": "US",
+   "start": 6.58,
+   "end": 6.9,
+   "sentence": 1,
+   "interpolated": false
+  },
+  {
+   "index": 19,
+   "text": "SIMILES",
+   "start": 6.9,
+   "end": 8.2,
+   "sentence": 1,
+   "interpolated": false
+  },
+  {
+   "index": 20,
+   "text": "DRAWN",
+   "start": 8.2,
+   "end": 8.6,
+   "sentence": 1,
+   "interpolated": false
+  },
+  {
+   "index": 21,
+   "text": "FROM",
+   "start": 8.6,
+   "end": 8.76,
+   "sentence": 1,
+   "interpolated": false
+  },
+  {
+   "index": 22,
+   "text": "EATING",
+   "start": 8.76,
+   "end": 9.2,
+   "sentence": 1,
+   "interpolated": false
+  },
+  {
+   "index": 23,
+   "text": "AND",
+   "start": 9.2,
+   "end": 9.38,
+   "sentence": 1,
+   "interpolated": false
+  },
+  {
+   "index": 24,
+   "text": "ITS",
+   "start": 9.38,
+   "end": 9.6,
+   "sentence": 1,
+   "interpolated": false
+  },
+  {
+   "index": 25,
+   "text": "RESULTS",
+   "start": 9.6,
+   "end": 10.04,
+   "sentence": 2,
+   "interpolated": false
+  },
+  {
+   "index": 26,
+   "text": "OCCUR",
+   "start": 10.34,
+   "end": 10.44,
+   "sentence": 2,
+   "interpolated": false
+  },
+  {
+   "index": 27,
+   "text": "MOST",
+   "start": 10.44,
+   "end": 10.78,
+   "sentence": 2,
+   "interpolated": false
+  },
+  {
+   "index": 28,
+   "text": "READILY",
+   "start": 10.78,
+   "end": 11.26,
+   "sentence": 2,
+   "interpolated": false
+  },
+  {
+   "index": 29,
+   "text": "TO",
+   "start": 11.26,
+   "end": 11.42,
+   "sentence": 2,
+   "interpolated": false
+  },
+  {
+   "index": 30,
+   "text": "THE",
+   "start": 11.46,
+   "end": 11.56,
+   "sentence": 2,
+   "interpolated": false
+  },
+  {
+   "index": 31,
+   "text": "MIND",
+   "start": 11.56,
+   "end": 11.86,
+   "sentence": 2,
+   "interpolated": false
+  }
+ ],
+ "exports": {
+  "srt": "1\n00:00:00,000 --> 00:00:03,820\nHE TELLS US THAT AT THIS FESTIVE SEASON OF THE YEAR\n\n2\n00:00:04,220 --> 00:00:09,600\nWITH CHRISTMAS AND ROAST BEEF LOOMING BEFORE US SIMILES DRAWN FROM EATING AND ITS\n\n3\n00:00:09,600 --> 00:00:11,860\nRESULTS OCCUR MOST READILY TO THE MIND\n",
+  "vtt": "WEBVTT\n\n00:00:00.000 --> 00:00:03.820\nHE TELLS US THAT AT THIS FESTIVE SEASON OF THE YEAR\n\n00:00:04.220 --> 00:00:09.600\nWITH CHRISTMAS AND ROAST BEEF LOOMING BEFORE US SIMILES DRAWN FROM EATING AND ITS\n\n00:00:09.600 --> 00:00:11.860\nRESULTS OCCUR MOST READILY TO THE MIND\n",
+  "words_srt": "1\n00:00:00,000 --> 00:00:00,660\nHE\n\n2\n00:00:00,680 --> 00:00:01,020\nTELLS\n\n3\n00:00:01,020 --> 00:00:01,140\nUS\n\n4\n00:00:01,140 --> 00:00:01,480\nTHAT\n\n5\n00:00:01,480 --> 00:00:01,740\nAT\n\n6\n00:00:01,740 --> 00:00:02,040\nTHIS\n\n7\n00:00:02,040 --> 00:00:02,520\nFESTIVE\n\n8\n00:00:02,520 --> 00:00:02,940\nSEASON\n\n9\n00:00:02,940 --> 00:00:03,180\nOF\n\n10\n00:00:03,220 --> 00:00:03,320\nTHE\n\n11\n00:00:03,320 --> 00:00:03,820\nYEAR\n\n12\n00:00:04,220 --> 00:00:04,360\nWITH\n\n13\n00:00:04,360 --> 00:00:04,860\nCHRISTMAS\n\n14\n00:00:04,860 --> 00:00:05,100\nAND\n\n15\n00:00:05,100 --> 00:00:05,460\nROAST\n\n16\n00:00:05,460 --> 00:00:05,840\nBEEF\n\n17\n00:00:05,840 --> 00:00:06,260\nLOOMING\n\n18\n00:00:06,260 --> 00:00:06,580\nBEFORE\n\n19\n00:00:06,580 --> 00:00:06,900\nUS\n\n20\n00:00:06,900 --> 00:00:08,200\nSIMILES\n\n21\n00:00:08,200 --> 00:00:08,600\nDRAWN\n\n22\n00:00:08,600 --> 00:00:08,760\nFROM\n\n23\n00:00:08,760 --> 00:00:09,200\nEATING\n\n24\n00:00:09,200 --> 00:00:09,380\nAND\n\n25\n00:00:09,380 --> 00:00:09,600\nITS\n\n26\n00:00:09,600 --> 00:00:10,040\nRESULTS\n\n27\n00:00:10,340 --> 00:00:10,440\nOCCUR\n\n28\n00:00:10,440 --> 00:00:10,780\nMOST\n\n29\n00:00:10,780 --> 00:00:11,260\nREADILY\n\n30\n00:00:11,260 --> 00:00:11,420\nTO\n\n31\n00:00:11,460 --> 00:00:11,560\nTHE\n\n32\n00:00:11,560 --> 00:00:11,860\nMIND\n",
+  "json": "{\n  \"duration\": 12.485,\n  \"language\": \"en\",\n  \"engine\": \"stable-ts (recorded output)\",\n  \"unit\": \"phrase\",\n  \"notes\": [],\n  \"sentences\": [\n    {\n      \"index\": 0,\n      \"text\": \"HE TELLS US THAT AT THIS FESTIVE SEASON OF THE YEAR\",\n      \"start\": 0.0,\n      \"end\": 3.82,\n      \"first_word\": 0,\n      \"last_word\": 10\n    },\n    {\n      \"index\": 1,\n      \"text\": \"WITH CHRISTMAS AND ROAST BEEF LOOMING BEFORE US SIMILES DRAWN FROM EATING AND ITS\",\n      \"start\": 4.22,\n      \"end\": 9.6,\n      \"first_word\": 11,\n      \"last_word\": 24\n    },\n    {\n      \"index\": 2,\n      \"text\": \"RESULTS OCCUR MOST READILY TO THE MIND\",\n      \"start\": 9.6,\n      \"end\": 11.86,\n      \"first_word\": 25,\n      \"last_word\": 31\n    }\n  ],\n  \"words\": [\n    {\n      \"index\": 0,\n      \"text\": \"HE\",\n      \"start\": 0.0,\n      \"end\": 0.66,\n      \"sentence\": 0,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 1,\n      \"text\": \"TELLS\",\n      \"start\": 0.68,\n      \"end\": 1.02,\n      \"sentence\": 0,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 2,\n      \"text\": \"US\",\n      \"start\": 1.02,\n      \"end\": 1.14,\n      \"sentence\": 0,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 3,\n      \"text\": \"THAT\",\n      \"start\": 1.14,\n      \"end\": 1.48,\n      \"sentence\": 0,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 4,\n      \"text\": \"AT\",\n      \"start\": 1.48,\n      \"end\": 1.74,\n      \"sentence\": 0,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 5,\n      \"text\": \"THIS\",\n      \"start\": 1.74,\n      \"end\": 2.04,\n      \"sentence\": 0,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 6,\n      \"text\": \"FESTIVE\",\n      \"start\": 2.04,\n      \"end\": 2.52,\n      \"sentence\": 0,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 7,\n      \"text\": \"SEASON\",\n      \"start\": 2.52,\n      \"end\": 2.94,\n      \"sentence\": 0,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 8,\n      \"text\": \"OF\",\n      \"start\": 2.94,\n      \"end\": 3.18,\n      \"sentence\": 0,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 9,\n      \"text\": \"THE\",\n      \"start\": 3.22,\n      \"end\": 3.32,\n      \"sentence\": 0,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 10,\n      \"text\": \"YEAR\",\n      \"start\": 3.32,\n      \"end\": 3.82,\n      \"sentence\": 0,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 11,\n      \"text\": \"WITH\",\n      \"start\": 4.22,\n      \"end\": 4.36,\n      \"sentence\": 1,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 12,\n      \"text\": \"CHRISTMAS\",\n      \"start\": 4.36,\n      \"end\": 4.86,\n      \"sentence\": 1,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 13,\n      \"text\": \"AND\",\n      \"start\": 4.86,\n      \"end\": 5.1,\n      \"sentence\": 1,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 14,\n      \"text\": \"ROAST\",\n      \"start\": 5.1,\n      \"end\": 5.46,\n      \"sentence\": 1,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 15,\n      \"text\": \"BEEF\",\n      \"start\": 5.46,\n      \"end\": 5.84,\n      \"sentence\": 1,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 16,\n      \"text\": \"LOOMING\",\n      \"start\": 5.84,\n      \"end\": 6.26,\n      \"sentence\": 1,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 17,\n      \"text\": \"BEFORE\",\n      \"start\": 6.26,\n      \"end\": 6.58,\n      \"sentence\": 1,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 18,\n      \"text\": \"US\",\n      \"start\": 6.58,\n      \"end\": 6.9,\n      \"sentence\": 1,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 19,\n      \"text\": \"SIMILES\",\n      \"start\": 6.9,\n      \"end\": 8.2,\n      \"sentence\": 1,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 20,\n      \"text\": \"DRAWN\",\n      \"start\": 8.2,\n      \"end\": 8.6,\n      \"sentence\": 1,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 21,\n      \"text\": \"FROM\",\n      \"start\": 8.6,\n      \"end\": 8.76,\n      \"sentence\": 1,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 22,\n      \"text\": \"EATING\",\n      \"start\": 8.76,\n      \"end\": 9.2,\n      \"sentence\": 1,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 23,\n      \"text\": \"AND\",\n      \"start\": 9.2,\n      \"end\": 9.38,\n      \"sentence\": 1,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 24,\n      \"text\": \"ITS\",\n      \"start\": 9.38,\n      \"end\": 9.6,\n      \"sentence\": 1,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 25,\n      \"text\": \"RESULTS\",\n      \"start\": 9.6,\n      \"end\": 10.04,\n      \"sentence\": 2,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 26,\n      \"text\": \"OCCUR\",\n      \"start\": 10.34,\n      \"end\": 10.44,\n      \"sentence\": 2,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 27,\n      \"text\": \"MOST\",\n      \"start\": 10.44,\n      \"end\": 10.78,\n      \"sentence\": 2,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 28,\n      \"text\": \"READILY\",\n      \"start\": 10.78,\n      \"end\": 11.26,\n      \"sentence\": 2,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 29,\n      \"text\": \"TO\",\n      \"start\": 11.26,\n      \"end\": 11.42,\n      \"sentence\": 2,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 30,\n      \"text\": \"THE\",\n      \"start\": 11.46,\n      \"end\": 11.56,\n      \"sentence\": 2,\n      \"interpolated\": false\n    },\n    {\n      \"index\": 31,\n      \"text\": \"MIND\",\n      \"start\": 11.56,\n      \"end\": 11.86,\n      \"sentence\": 2,\n      \"interpolated\": false\n    }\n  ]\n}"
+ },
+ "text": "HE TELLS US THAT AT THIS FESTIVE SEASON OF THE YEAR WITH CHRISTMAS AND ROAST BEEF LOOMING BEFORE US SIMILES DRAWN FROM EATING AND ITS RESULTS OCCUR MOST READILY TO THE MIND"
+}

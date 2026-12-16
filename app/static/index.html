@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Text-audio alignment</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Text-audio alignment</h1>
+    <p class="lede">Give it a recording and its transcript. It finds when every sentence and word is spoken, highlights them as the audio plays, and exports subtitles.</p>
+  </header>
+
+  <main>
+    <p id="demo-banner" class="banner hidden">This is a read-only demo of one clip, aligned earlier with stable-ts. To align your own audio, run the app on your computer (see the README on GitHub).</p>
+    <section class="card" id="input">
+      <form id="form">
+        <label class="field">
+          <span>Audio file</span>
+          <input type="file" id="audio" name="audio" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg">
+        </label>
+        <label class="field">
+          <span>Transcript (exact words spoken; punctuation marks the sentences)</span>
+          <textarea id="text" name="text" rows="7" placeholder="Paste the transcript here..."></textarea>
+        </label>
+        <div class="row">
+          <label class="field small"><span>Language</span>
+            <input id="language" name="language" value="en" size="4">
+          </label>
+          <label class="field small"><span>Model</span>
+            <select id="model" name="model">
+              <option value="tiny">tiny (fastest)</option>
+              <option value="base" selected>base</option>
+              <option value="small">small (most accurate)</option>
+            </select>
+          </label>
+          <label class="field small"><span>Engine</span>
+            <select id="engine" name="engine">
+              <option value="stable-ts" selected>stable-ts (Whisper)</option>
+              <option value="uniform">placeholder (no model)</option>
+            </select>
+          </label>
+        </div>
+        <div class="row actions">
+          <button type="submit" id="go">Align</button>
+          <button type="button" id="sample" class="ghost">Try the sample clip</button>
+          <span id="status" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+    </section>
+
+    <section class="card hidden" id="result">
+      <div class="player">
+        <audio id="player" controls preload="auto"></audio>
+        <label class="toggle"><input type="checkbox" id="wordmode" checked> Highlight words</label>
+      </div>
+      <p id="meta" class="meta"></p>
+      <ul id="notes" class="notes"></ul>
+      <div id="transcript" class="transcript" aria-label="Transcript, click a sentence to play from there"></div>
+      <div class="row actions">
+        <button type="button" data-export="srt">Download SRT</button>
+        <button type="button" data-export="vtt">Download VTT</button>
+        <button type="button" data-export="words_srt" class="ghost">Word-level SRT</button>
+        <button type="button" data-export="json" class="ghost">JSON</button>
+      </div>
+      <details>
+        <summary>Sentence timings</summary>
+        <table id="table"><thead><tr><th>#</th><th>Start</th><th>End</th><th>Text</th></tr></thead><tbody></tbody></table>
+      </details>
+    </section>
+  </main>
+
+  <footer>Runs locally. Forced alignment by <a href="https://github.com/jianfch/stable-ts">stable-ts</a>.</footer>
+  <script src="app.js"></script>
+</body>
+</html>
