@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-11-11. Labels: **fact** = confirmed from a source or from running code; **inference** = reasoned, not directly confirmed; **unverified** = not checked.
+Last updated 2026-12-28. Labels: **fact** = confirmed from a source or from running code; **inference** = reasoned, not directly confirmed; **unverified** = not checked.
 
 ## What was run
 
@@ -31,9 +31,19 @@ Last updated 2026-11-11. Labels: **fact** = confirmed from a source or from runn
 - **Fact:** the word-level `.srt` is karaoke style: one cue per word with the current word wrapped in `<font color>` tags, so cues are repeated. This is how `word_level=True` behaves; the notebook was not changed for it.
 - **Inference:** word boundaries look plausible (a pause is found between "year" and "with"; "similes" is long at 1.3 s, probably absorbing trailing silence or stretch). Accuracy was not measured against hand-labelled boundaries.
 
+## Language practice and a Linux run (2026-12-28)
+
+Requested by Mostafa Rezaee: run the full aligner for Mehran and add small language-practice features through a Pull Request. `CLAUDE.md` is unchanged, although its scope section ("no features beyond the demo notebook") predates the web app and this request.
+
+- **Fact:** added to the page: replay sentence, previous/next, speed 0.5x to 1.25x, repeat sentence, pause after each sentence, hide text, keyboard shortcuts. No change to the Python package or the API.
+- **Fact:** on Linux, Python 3.11, pip-style install of `requirements.txt` in a fresh virtual environment (with `uv`, not conda) with system ffmpeg: stable-ts 2.19.1, torch 2.16.0; `pytest` gives 24 passed, 1 skipped.
+- **Fact:** the controls were checked in headless Chromium with the placeholder engine on `data/sample.wav` (four sentences), and replay was checked in the read-only demo mode. Those checks are not committed.
+- **Fact:** the real-model test (`TEXTALIGN_SLOW=1`) could not run there: the network blocked the Whisper model download. `model.align()` did run end to end with a randomly initialised tiny model, which checks the code path and library versions, not accuracy.
+- **Unverified:** the new controls with real stable-ts times on a user's own recording, in Safari or Firefox, and on a phone.
+
 ## Unverified
-- The pip-only path in the README (venv + system ffmpeg, no conda) has not been run.
-- Behaviour on Linux or macOS, and on GPU, has not been tested. Only Windows 11, CPU.
+- The pip-only path in the README has been run on Linux with `uv` only (see above), not with `python -m venv` and `pip`.
+- Real alignment on Linux or macOS, and on GPU, has not been tested. Only Windows 11, CPU.
 - Alignment accuracy (no ground-truth word times were available).
 - Years listed under "Unverified" above.
 

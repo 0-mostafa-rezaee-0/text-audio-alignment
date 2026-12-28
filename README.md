@@ -23,6 +23,21 @@ What it does:
 - **Sentences:** split from the transcript's punctuation (`. ! ? ؟ …`, abbreviations handled). Text with no punctuation is grouped into phrases at pauses.
 - **Playback:** the current sentence and word are highlighted as the audio plays; click any sentence to jump to it. Right-to-left text is shown right to left.
 - **Export:** sentence-level SRT and VTT, word-level SRT, full JSON.
+- **Language practice:** replay one sentence, previous/next sentence, playback speed from 0.5x to 1.25x, repeat a sentence, pause after each sentence (to repeat it aloud), and hide the text (to listen first).
+
+### Practise with your own recording
+
+Choose your audio file, paste the exact words spoken in it (with punctuation, which is what splits the sentences) and press **Align**. Then:
+
+| Control | Key | What it does |
+|---------|-----|--------------|
+| Replay sentence | `R` | Plays the current sentence once and stops |
+| Previous / Next | left / right arrow | Jumps one sentence and plays on |
+| Play / pause | space | Pauses or resumes |
+| Speed | | Slower or faster, without changing the pitch in current browsers |
+| Repeat sentence | | Loops the current sentence until unticked |
+| Pause after each sentence | | Stops at the end of every sentence; press play for the next |
+| Hide text | | Blurs the transcript so you listen first, then check |
 
 Architecture: `src/textalign/` is the pipeline as a plain Python package (text splitting, aligner back-ends, mapping times back onto the user's words, export). `app/main.py` is a FastAPI layer over it, and `app/static/` is a single page in plain JavaScript with no build step. If the page is served without the Python API, it falls back to a read-only demo of the bundled clip.
 

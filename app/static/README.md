@@ -5,7 +5,7 @@ The page the user sees. Plain HTML, CSS and JavaScript; no framework and no buil
 | File / folder | What it is |
 |---------------|------------|
 | `index.html` | Upload form, player, transcript, export buttons |
-| `app.js` | Calls the API, draws the transcript, highlights the current sentence and word while the audio plays (binary search on start times, every animation frame), click a sentence to jump there, downloads SRT/VTT/JSON |
+| `app.js` | Calls the API, draws the transcript, highlights the current sentence and word while the audio plays (binary search on start times, every animation frame), click a sentence to jump there, language-practice controls (replay, previous/next, speed, repeat, pause after each sentence, hide text, keyboard shortcuts), downloads SRT/VTT/JSON |
 | `style.css` | Layout, light and dark themes, highlight colours |
 | [`demo/`](demo/) | Pre-computed result for the sample clip, used when no API is reachable |
 
