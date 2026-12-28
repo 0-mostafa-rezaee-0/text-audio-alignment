@@ -55,6 +55,25 @@
         <audio id="player" controls preload="auto"></audio>
         <label class="toggle"><input type="checkbox" id="wordmode" checked> Highlight words</label>
       </div>
+      <div class="practice" role="group" aria-label="Language practice">
+        <button type="button" id="prev" class="ghost" title="Previous sentence (left arrow)">&#9664; Previous</button>
+        <button type="button" id="replay" title="Play this sentence once (R)">&#8635; Replay sentence</button>
+        <button type="button" id="next" class="ghost" title="Next sentence (right arrow)">Next &#9654;</button>
+        <label class="toggle">Speed
+          <select id="speed">
+            <option value="0.5">0.5x</option>
+            <option value="0.6">0.6x</option>
+            <option value="0.75">0.75x</option>
+            <option value="0.9">0.9x</option>
+            <option value="1" selected>1x</option>
+            <option value="1.25">1.25x</option>
+          </select>
+        </label>
+        <label class="toggle"><input type="checkbox" id="loop"> Repeat sentence</label>
+        <label class="toggle"><input type="checkbox" id="autopause"> Pause after each sentence</label>
+        <label class="toggle"><input type="checkbox" id="hidetext"> Hide text</label>
+      </div>
+      <p class="hint">Keys: space play/pause, R replay, left/right arrows previous/next sentence.</p>
       <p id="meta" class="meta"></p>
       <ul id="notes" class="notes"></ul>
       <div id="transcript" class="transcript" aria-label="Transcript, click a sentence to play from there"></div>
