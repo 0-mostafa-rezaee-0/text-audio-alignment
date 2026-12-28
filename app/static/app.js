@@ -3,7 +3,8 @@
 
 const $ = (sel) => document.querySelector(sel);
 const state = { result: null, audioUrl: null, sampleBlob: null, sentenceEls: [], wordEls: [], current: -1, currentWord: -1,
-  focus: 0, once: false };
+  focus: 0, once: false,
+  epoch: 0 }; // bumped when the page is cleared, so late results are dropped
 
 function setStatus(msg, isError = false) {
   const el = $("#status");
@@ -22,10 +23,43 @@ function dirOf(text) {
   return /[֐-ࣿ]/.test(text) ? "rtl" : "ltr";
 }
 
+// Show a result with its audio (also used by drive.js).
+function showPractice(data, audioBlob) {
+  if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
+  state.audioUrl = URL.createObjectURL(audioBlob);
+  render(data);
+}
+
+// Remove the transcript, audio and form contents, e.g. when a user signs out.
+function clearPractice() {
+  state.epoch += 1;
+  state.result = null;
+  state.sampleBlob = null;
+  state.sentenceEls = [];
+  state.wordEls = [];
+  const player = $("#player");
+  player.pause();
+  player.removeAttribute("src");
+  player.load();
+  if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
+  state.audioUrl = null;
+  $("#form").reset();
+  $("#go").disabled = false;
+  $("#transcript").replaceChildren();
+  $("#table tbody").replaceChildren();
+  $("#notes").replaceChildren();
+  $("#meta").textContent = "";
+  $("#result").classList.add("hidden");
+  setStatus("");
+}
+
 async function loadSample() {
+  const epoch = state.epoch;
   setStatus("Loading sample...");
   const info = await (await fetch("/api/sample")).json();
-  state.sampleBlob = await (await fetch(info.audio_url)).blob();
+  const blob = await (await fetch(info.audio_url)).blob();
+  if (epoch !== state.epoch) return;
+  state.sampleBlob = blob;
   $("#text").value = info.text;
   $("#language").value = info.language;
   $("#audio").value = "";
@@ -48,16 +82,17 @@ async function align(ev) {
 
   $("#go").disabled = true;
   setStatus("Aligning... the first run downloads the model, so it can take a minute.");
+  const epoch = state.epoch;
   const t0 = performance.now();
   try {
     const res = await fetch("/api/align", { method: "POST", body });
     const data = await res.json();
+    if (epoch !== state.epoch) return;
     if (!res.ok) throw new Error(data.detail || res.statusText);
-    if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
-    state.audioUrl = URL.createObjectURL(file);
-    render(data);
+    showPractice(data, file);
     setStatus(`Done in ${((performance.now() - t0) / 1000).toFixed(1)} s.`);
   } catch (err) {
+    if (epoch !== state.epoch) return;
     setStatus(`Alignment failed: ${err.message}`, true);
   } finally {
     $("#go").disabled = false;
@@ -283,6 +318,7 @@ requestAnimationFrame(tick);
 // Static hosting (no Python API): show the bundled, pre-computed demo instead.
 const DEMO_CDN = "https://cdn.jsdelivr.net/gh/0-mostafa-rezaee-0/text-audio-alignment@main/app/static/demo/";
 async function startDemoMode() {
+  const epoch = state.epoch;
   document.body.classList.add("demo");
   $("#demo-banner").classList.remove("hidden");
   for (const el of $("#form").elements) el.disabled = true;
@@ -295,12 +331,17 @@ async function startDemoMode() {
     res = await fetch(base + "sample.json");
   }
   const data = await res.json();
+  if (epoch !== state.epoch) return;
   $("#text").value = data.text;
   state.audioUrl = base + "sample.ogg";
   render(data);
 }
 
-fetch("/api/health")
-  .then((r) => { if (!r.ok) throw new Error(); return r.json(); })
-  .then((h) => { if (h.status !== "ok") throw new Error(); })
-  .catch(() => startDemoMode().catch((e) => setStatus(e.message, true)));
+// Is the alignment API there? drive.js asks too.
+const alignerHealth = fetch("/api/health")
+  .then((r) => (r.ok ? r.json() : null))
+  .then((h) => !!h && h.status === "ok")
+  .catch(() => false);
+alignerHealth.then((ok) => {
+  if (!ok) startDemoMode().catch((e) => setStatus(e.message, true));
+});

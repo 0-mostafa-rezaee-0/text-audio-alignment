@@ -9,13 +9,14 @@ then open http://127.0.0.1:8000 .
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import tempfile
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from textalign import __version__, get_aligner
@@ -39,6 +40,19 @@ app = FastAPI(title="Text-audio alignment", version=__version__)
 def health() -> dict:
     return {"status": "ok", "version": __version__, "engines": ENGINES,
             "models": MODELS, "default_engine": DEFAULT_ENGINE}
+
+
+# Public Google settings for the Drive mode (see DEPLOY.md); empty means off.
+GOOGLE_SETTINGS = {"googleClientId": "GOOGLE_CLIENT_ID", "googleApiKey": "GOOGLE_API_KEY",
+                   "googleAppId": "GOOGLE_APP_ID"}
+
+
+@app.get("/config.js")
+def config_js() -> Response:
+    """The page's settings, taken from the environment of this server."""
+    config = {key: os.environ.get(name, "") for key, name in GOOGLE_SETTINGS.items()}
+    return Response(f"window.APP_CONFIG = {json.dumps(config)};\n",
+                    media_type="application/javascript", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/sample")

@@ -14,6 +14,41 @@
 
   <main>
     <p id="demo-banner" class="banner hidden">This is a read-only demo of one clip, aligned earlier with stable-ts. To align your own audio, run the app on your computer (see the README on GitHub).</p>
+    <section class="card hidden" id="drive">
+      <h2>Your Google Drive</h2>
+      <div id="drive-out">
+        <button type="button" id="drive-signin">Sign in with Google</button>
+        <p class="hint">The first sign-in creates nothing on our side: there is no account database. The app can only see files you pick and files it creates.</p>
+      </div>
+      <div id="drive-in" class="hidden">
+        <div class="row actions">
+          <span>Signed in as <strong id="drive-who"></strong></span>
+          <button type="button" id="drive-signout" class="ghost">Sign out</button>
+        </div>
+        <div class="row actions">
+          <span>Folder: <strong id="drive-folder"></strong></span>
+          <button type="button" id="drive-create" class="ghost">Create a practice folder</button>
+          <button type="button" id="drive-choose" class="ghost">Choose a folder</button>
+        </div>
+        <p id="drive-shared" class="banner hidden">This folder is shared. Other people who can open it can also see what you save there.</p>
+        <div id="drive-files" class="hidden">
+          <div class="row actions">
+            <button type="button" id="drive-upload" class="ghost">Upload into folder</button>
+            <button type="button" id="drive-pick-text" class="ghost">Pick text file</button> <span id="drive-text"></span>
+          </div>
+          <div class="row actions">
+            <button type="button" id="drive-pick-audio" class="ghost">Pick audio file</button> <span id="drive-audio"></span>
+            <button type="button" id="drive-align">Align and save</button>
+          </div>
+          <p id="drive-no-aligner" class="hint hidden">Aligning needs the app running on your computer. You can practise saved results here.</p>
+          <p class="hint">Language and model are taken from the form below.</p>
+          <h3>Saved for practice <button type="button" id="drive-refresh" class="link">Refresh</button></h3>
+          <ul id="drive-results" class="results"></ul>
+        </div>
+      </div>
+      <p id="drive-status" class="meta" role="status" aria-live="polite"></p>
+    </section>
+
     <section class="card" id="input">
       <form id="form">
         <label class="field">
@@ -90,7 +125,10 @@
     </section>
   </main>
 
-  <footer>Runs locally. Forced alignment by <a href="https://github.com/jianfch/stable-ts">stable-ts</a>.</footer>
+  <footer>Forced alignment by <a href="https://github.com/jianfch/stable-ts">stable-ts</a>.</footer>
+  <script src="config.js"></script>
   <script src="app.js"></script>
+  <script src="drive-core.js"></script>
+  <script src="drive.js"></script>
 </body>
 </html>

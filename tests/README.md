@@ -14,4 +14,6 @@ TEXTALIGN_SLOW=1 pytest tests/test_stable_ts.py   # real alignment with Whisper 
 | `test_pipeline_export.py` | Sentences vs. pause-based phrases, the placeholder engine on the sample clip, SRT/VTT/JSON format |
 | `test_recorded.py` | The whole pipeline on real stable-ts output saved earlier (`outputs/alignment.json`) |
 | `test_api.py` | The FastAPI endpoints, using the placeholder engine |
+| `test_multiuser.py` | Cross-user check of the server (parallel requests do not mix, no files left) and `/config.js` |
+| `test_web.py`, [`web/`](web/) | The Drive mode's JavaScript, including the cross-user tests (needs Node) |
 | `test_stable_ts.py` | Real alignment of the sample clip (skipped unless `TEXTALIGN_SLOW=1`) |

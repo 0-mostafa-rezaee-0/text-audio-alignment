@@ -25,6 +25,10 @@ What it does:
 - **Export:** sentence-level SRT and VTT, word-level SRT, full JSON.
 - **Language practice:** replay one sentence, previous/next sentence, playback speed from 0.5x to 1.25x, repeat a sentence, pause after each sentence (to repeat it aloud), and hide the text (to listen first).
 
+### Sign in with Google and keep your recordings in Drive
+
+With a Google client configured ([DEPLOY.md](DEPLOY.md)), the page has a **Your Google Drive** panel: sign in, create or choose a folder, pick a text file and an audio file, press **Align and save**, and reopen saved results later. Each user's files stay in their own Drive; the app asks only for the `drive.file` permission. Without that configuration the panel is hidden and nothing changes.
+
 ### Practise with your own recording
 
 Choose your audio file, paste the exact words spoken in it (with punctuation, which is what splits the sentences) and press **Align**. Then:
@@ -67,11 +71,11 @@ Command line, without the web page:
 textalign data/sample.wav data/sample.txt --out outputs/ --model base
 ```
 
-Tests: `pytest` (fast, no model) and `TEXTALIGN_SLOW=1 pytest tests/test_stable_ts.py` (real alignment).
+Tests: `pytest` (fast, no model; also runs the Node tests in `tests/web/` if Node is installed) and `TEXTALIGN_SLOW=1 pytest tests/test_stable_ts.py` (real alignment).
 
 ### Hosting
 
-The aligner needs PyTorch and a Whisper model, which is far beyond the size limit of a Vercel serverless function, so the full app runs locally. The page alone can be served by any static host (a `vercel.json` is included); there it shows the read-only demo, which is live at https://text-audio-alignment.vercel.app (free Vercel Hobby). A free Hugging Face Space (Docker) is the natural next step for a public version with real alignment.
+The aligner needs PyTorch and a Whisper model, which is far beyond the size limit of a Vercel serverless function, so alignment runs on the user's computer. The page alone is served as static files (a `vercel.json` is included); there it shows the read-only demo, live at https://text-audio-alignment.vercel.app, and, once a Google client is configured, lets users practise results saved in their Drive. See [DEPLOY.md](DEPLOY.md).
 
 ## Perspective
 
@@ -155,10 +159,12 @@ text-audio-alignment/
 ├── README.md          # this file: app, timeline, demo
 ├── CLAUDE.md          # rules for Claude Code
 ├── STATUS.md          # what was run, what failed, what is unverified
+├── DEPLOY.md          # multi-user app: Google and Vercel setup
 ├── pyproject.toml     # the textalign package and its `textalign` command
 ├── requirements.txt   # Python packages (pip)
 ├── environment.yml    # conda environment: python, ffmpeg + requirements.txt
-├── vercel.json        # static hosting of the page (read-only demo)
+├── vercel.json        # static hosting of the page
+├── scripts/           # Vercel build step for the Google settings
 ├── .github/workflows/ # CI: runs the tests on every push
 ├── docs/              # screenshot used in this README
 ├── demo.ipynb
