@@ -41,6 +41,17 @@ Requested by Mostafa Rezaee: run the full aligner for Mehran and add small langu
 - **Fact:** the real-model test (`TEXTALIGN_SLOW=1`) could not run there: the network blocked the Whisper model download. `model.align()` did run end to end with a randomly initialised tiny model, which checks the code path and library versions, not accuracy.
 - **Unverified:** the new controls with real stable-ts times on a user's own recording, in Safari or Firefox, and on a phone.
 
+## Multi-user app with Google Drive (2026-12-28)
+
+Requested by Mostafa Rezaee, on top of the language-practice controls. Setup and design are in [DEPLOY.md](DEPLOY.md). `CLAUDE.md` is unchanged (its scope section predates the web app). Nothing is deployed and no Google Cloud project or account was created.
+
+- **Fact:** the page signs in with Google Identity Services (`drive.file` scope only), creates or connects a folder, picks files with Google Picker, aligns with the local server, saves the result as JSON in the folder, and lists saved results. No database or server-side session.
+- **Decision:** the aligner runs on the user's computer; no free host that could be relied on was found (see DEPLOY.md).
+- **Fact:** `pytest` gives 27 passed, 1 skipped, including 6 Node tests with a fake Drive and the cross-user tests.
+- **Fact:** the whole flow ran in headless Chromium with a fake Google sign-in, picker and Drive and the placeholder engine: after sign-out nothing of the first user stayed on the page, a second user saw nothing, and an alignment still running at sign-out was neither shown nor saved. That script is not committed.
+- **Unverified:** everything against real Google: sign-in, the file picker, creating a result file inside a folder the user chose, and separation with two real accounts. The checklist is in DEPLOY.md, section 4.
+- **Unverified:** the real Whisper model through this flow (model download blocked in the test environment).
+
 ## Unverified
 - The pip-only path in the README has been run on Linux with `uv` only (see above), not with `python -m venv` and `pip`.
 - Real alignment on Linux or macOS, and on GPU, has not been tested. Only Windows 11, CPU.
