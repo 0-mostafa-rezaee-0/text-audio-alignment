@@ -3,7 +3,7 @@
 "use strict";
 
 function fakeDrive() {
-  const users = { "token-a": "alice", "token-b": "bob" };
+  const users = { "token-a": "alice", "token-a2": "alice", "token-b": "bob" };
   const files = new Map();
   const log = []; // one {user, method, url} per request
   const uploads = new Map();
@@ -94,7 +94,9 @@ function fakeDrive() {
       size: String(file.size ?? (file.content || "").length) });
   }
 
-  return { fetch, add, files, log };
+  const expire = (token) => { delete users[token]; };
+
+  return { fetch, add, files, log, expire };
 }
 
 module.exports = { fakeDrive };

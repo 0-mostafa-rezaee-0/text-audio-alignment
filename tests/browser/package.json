@@ -1,0 +1,12 @@
+{
+  "name": "practice-browser-tests",
+  "private": true,
+  "description": "Playwright tests of the practice page. Kept out of the repo root, so that Vercel installs nothing.",
+  "scripts": {
+    "test": "playwright test",
+    "test:models": "PRACTICE_MODELS=1 playwright test --project=models"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
