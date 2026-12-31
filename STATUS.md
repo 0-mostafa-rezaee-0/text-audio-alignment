@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-12-28. Labels: **fact** = confirmed from a source or from running code; **inference** = reasoned, not directly confirmed; **unverified** = not checked.
+Last updated 2026-12-31. Labels: **fact** = confirmed from a source or from running code; **inference** = reasoned, not directly confirmed; **unverified** = not checked.
 
 ## What was run
 
@@ -51,6 +51,32 @@ Requested by Mostafa Rezaee, on top of the language-practice controls. Setup and
 - **Fact:** the whole flow ran in headless Chromium with a fake Google sign-in, picker and Drive and the placeholder engine: after sign-out nothing of the first user stayed on the page, a second user saw nothing, and an alignment still running at sign-out was neither shown nor saved. That script is not committed.
 - **Unverified:** everything against real Google: sign-in, the file picker, creating a result file inside a folder the user chose, and separation with two real accounts. The checklist is in DEPLOY.md, section 4.
 - **Unverified:** the real Whisper model through this flow (model download blocked in the test environment).
+
+## Speaking-practice app (2026-12-31)
+
+Requested by Mostafa Rezaee: a daily speaking-practice app with lessons, saved progress and a demo without sign-in; a free voice made in the browser; alignment of recordings in the browser; a one-sentence-at-a-time player; Vercel's free plan and a one-command install. `CLAUDE.md` is unchanged. Nothing is deployed and no model was trained.
+
+### What was decided
+- The new app is the start page. The word-level page is kept as `aligner.html`, unchanged apart from its title and a link.
+- **Voice:** Kokoro-82M through kokoro-js, 8-bit on WebAssembly. The graphics card is an option, off by default, because it downloads 326 MB instead of 92 MB and could not be tested.
+- **Recordings:** Whisper base with word times through Transformers.js 3.8.1 (the 4.x line was three days old in its newest version), matched to the user's text, boundaries placed in pauses.
+- **Licence:** kokoro-js contains eSpeak NG (GPL-3.0 or later), so no library file is copied into this MIT repo or onto the site. The browser loads fixed versions from jsDelivr and checks their SHA-384.
+- **Sign-in** needs only `GOOGLE_CLIENT_ID`; the other two values are for the file picker.
+
+### What was run
+- **Fact:** the real Kokoro and Whisper ran in Chrome on a GitHub test machine (4 cores, no graphics card), with files from jsDelivr and Hugging Face: 1.78 s of work per second of speech; first sentence after 7.5 s with the download and 4.3 s from the cache; Whisper took 3.8 s for 17.8 s of speech; the largest boundary error was 0.12 s, against times known from the synthesis.
+- **Fact:** on 70 LibriSpeech dev-clean sentences of one speaker, joined into five recordings with pauses of 0.25 to 0.7 s, the same alignment code and Whisper files (run in Node with the browser's WebAssembly runtime, 4-core cloud machine) gave: starts median 0.08 s, 96% within 0.25 s, largest 0.80 s; ends median 0.08 s, 93% within 0.25 s, largest 1.38 s; 0.21 to 0.24 s of work per second of speech. The two settings of the pause search were chosen on these same recordings, so expect a little less on others. Whisper tiny was about as good here and 1.7 times as fast.
+- **Fact:** stable-ts 2.19.1 with Whisper base.en ran for real on the same recordings (weights converted from Hugging Face, because the usual download address was blocked). Its own sentence starts were off by 0.15 s in the median; with the page's pause search, 0.08 s. So on this material the base model on the computer is not more accurate than the browser; the small model was not tried.
+- **Fact:** Whisper base.en transcribed the demo lesson's Kokoro voice without a wrong word.
+- **Fact:** the page's own flows pass in Chrome (desktop and Pixel 7 size) and WebKit (iPhone 14 size), with stand-ins for the device voice, the microphone, Google and Drive. Google's real sign-in and picker scripts load on the page with the isolation header.
+- **Fact:** `python start.py` installed and started the app from a clean clone on Linux with Python 3.13 (8 s, 75 MB).
+- **Bug fixed on the way:** an abbreviation right after a line break ("met\nDr. Lee") ended the sentence in the Python splitter.
+
+### Unverified
+- A real phone, Safari itself, a real microphone, a real device voice, and how natural the voice sounds to a listener (nobody has listened to it).
+- The graphics-card option (WebGPU).
+- Signing in with a real Google account, the picker, and two real accounts (checklist in DEPLOY.md).
+- `start.py` on Windows and macOS, and `start.py --aligner`.
 
 ## Unverified
 - The pip-only path in the README has been run on Linux with `uv` only (see above), not with `python -m venv` and `pip`.
