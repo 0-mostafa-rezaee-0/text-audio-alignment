@@ -159,6 +159,10 @@ async function refreshLibrary() {
   if (driveStore) onDevice = await deviceStore.list().catch(() => []);
   if (turn !== refreshes || from !== store()) return; // a newer list is on its way
   if (items) {
+    // The lesson that is open is newer here than in the store.
+    const open = current && current.store === from ? items.find((i) => i.id === current.lesson.id) : null;
+    if (open) Object.assign(open, summary(current.lesson));
+    items.sort((a, b) => String(b.updated || "").localeCompare(String(a.updated || "")));
     $("library").replaceChildren(...(items.length ? items.map((i) => lessonItem(i, from))
       : [empty("Nothing here yet. Make your first lesson, or try the demo.")]));
   }

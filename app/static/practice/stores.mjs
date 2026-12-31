@@ -1,5 +1,5 @@
 // Where lessons are kept. Both stores have the same methods:
-//   list()                    [{id, title, total, done, position, updated}]
+//   list()                    [{id, title, total, done, position, updated}], in any order
 //   open(id)                  {lesson, audio}   audio: Blob or null
 //   create(lesson, audio)     the lesson, with its id
 //   update(lesson)            save the text, times and progress
@@ -47,8 +47,7 @@ export class DeviceStore {
 
   async list() {
     const { lessons } = await this.stores("readonly");
-    return (await request(lessons.getAll())).map(summary)
-      .sort((a, b) => String(b.updated || "").localeCompare(String(a.updated || "")));
+    return (await request(lessons.getAll())).map(summary);
   }
 
   async open(id) {
