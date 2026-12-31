@@ -1,6 +1,8 @@
 // The practice page in a real browser. No model is downloaded here: the demo
 // lesson has its sound, and the device voice, Google and Drive are stand-ins.
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 
 const require = createRequire(import.meta.url);
@@ -176,6 +178,32 @@ test("if the natural voice cannot be loaded, the device voice takes over", async
   await expect(page.locator("#practice-status")).toContainText("device's own voice is used");
   await page.locator("#repeat").click();
   await expect.poll(() => page.evaluate(() => window.said.length)).toBe(1);
+});
+
+test("a recording is aligned by stable-ts on this computer", async ({ page }) => {
+  // The server's answer is a stand-in; the recording is the real demo sound.
+  const lesson = JSON.parse(readFileSync(new URL("../../app/static/demo/lesson.json", import.meta.url), "utf8"));
+  const words = lesson.sentences.flatMap(({ text, start, end }) => {
+    const all = text.split(" ");
+    const step = (end - start) / all.length;
+    return all.map((w, i) => ({ text: w, start: start + i * step + 0.1, end: start + (i + 1) * step + 0.1 })); // a little late
+  });
+  let sent = "";
+  await page.route("**/api/health", (route) => route.fulfill({ json: { status: "ok", stable_ts: true } }));
+  await page.route("**/api/align", (route) => { sent = (route.request().postDataBuffer() || Buffer.alloc(0)).toString("latin1"); return route.fulfill({ json: { words } }); });
+  await page.goto("/");
+  await page.getByRole("button", { name: "New lesson" }).click();
+  await page.getByLabel("Your text").fill(lesson.sentences.map((s) => s.text).join(" "));
+  await page.getByLabel("I have a recording of this text").check();
+  await page.locator("#recording").setInputFiles(fileURLToPath(new URL("../../app/static/demo/lesson.mp3", import.meta.url)));
+  await page.locator("#aligner").selectOption("small");
+  await page.getByRole("button", { name: "Make the lesson" }).click();
+  await expect(place(page)).toHaveText("1 / 9");
+  expect(sent).toMatch(/name="model"\s+small/);
+  await page.locator("#sentences button").nth(4).click();
+  const { start, end } = lesson.sentences[4];
+  await expect.poll(() => page.locator("#player").evaluate((a) => a.duration)).toBeGreaterThan(end - start - 0.15);
+  expect(await page.locator("#player").evaluate((a) => a.duration)).toBeLessThan(end - start + 0.3);
 });
 
 // A stand-in for the model: a worker that "speaks" a tone for each sentence,
