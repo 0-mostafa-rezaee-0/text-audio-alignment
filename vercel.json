@@ -1,5 +1,11 @@
 {
   "buildCommand": "node scripts/make-config.js",
   "outputDirectory": "app/static",
-  "framework": null
+  "framework": null,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [{ "key": "Document-Isolation-Policy", "value": "isolate-and-credentialless" }]
+    }
+  ]
 }
