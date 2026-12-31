@@ -72,11 +72,20 @@ Requested by Mostafa Rezaee: a daily speaking-practice app with lessons, saved p
 - **Fact:** `python start.py` installed and started the app from a clean clone on Linux with Python 3.13 (8 s, 75 MB).
 - **Bug fixed on the way:** an abbreviation right after a line break ("met\nDr. Lee") ended the sentence in the Python splitter.
 
+### Review and deploy check (2026-12-31)
+- **Bug, also in the version before this one:** the build of a clean clone on Vercel would have failed. Vercel's builder finds `requirements.txt` and tries to install stable-ts and PyTorch. Reproduced with `vercel build` (the real builder, run locally without an account); an empty `installCommand` in `vercel.json` fixes it, and the build then finishes with the static files and the header. `tests/test_deploy.py` guards it.
+- **Fact:** the only environment variables the site reads are `GOOGLE_CLIENT_ID`, `GOOGLE_API_KEY` and `GOOGLE_APP_ID`, all optional. The local server also reads `TEXTALIGN_ENGINE` and `TEXTALIGN_MAX_AUDIO_MB`.
+- **Fact:** `python start.py --aligner` installed stable-ts from a clean clone (5.9 GB) and the server reported it; `.env` was read.
+- **Bugs fixed in the new app:** saving sound failed in WebKit, which could also stop later saves; the library showed old progress when going back; a finished voice was lost if the Google sign-in had run out; buttons could be pressed before the sound was read; a finished recording job could close the lesson the user had moved on to.
+- **Inference:** GitHub shows no Vercel deployment, status or preview for any push to this repository, so it is probably not connected to Vercel, and merging would not deploy. The owner can confirm it in Vercel under Settings > Git.
+
 ### Unverified
 - A real phone, Safari itself, a real microphone, a real device voice, and how natural the voice sounds to a listener (nobody has listened to it).
 - The graphics-card option (WebGPU).
 - Signing in with a real Google account, the picker, and two real accounts (checklist in DEPLOY.md).
-- `start.py` on Windows and macOS, and `start.py --aligner`.
+- `start.py` on Windows and macOS.
+- The page with stable-ts chosen as aligner, start to finish. Its parts ran separately; the Whisper download address that stable-ts uses is blocked where this was tested.
+- The deployment itself.
 
 ## Unverified
 - The pip-only path in the README has been run on Linux with `uv` only (see above), not with `python -m venv` and `pip`.

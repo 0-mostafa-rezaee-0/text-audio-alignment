@@ -39,7 +39,8 @@ def install(extras: str) -> None:
     if not PYTHON.exists():
         print("Creating .venv ...", flush=True)
         venv.create(VENV, with_pip=True)
-    print("Installing (only the first time) ...", flush=True)
+    print("Installing (only the first time) ..." + (" PyTorch is large: this can take many minutes."
+          if "align" in extras else ""), flush=True)
     subprocess.run([str(PYTHON), "-m", "pip", "install", "--quiet", "--disable-pip-version-check",
                     "-e", f"{ROOT}[{extras}]"], check=True)
     mark.write_text(wanted)

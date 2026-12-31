@@ -39,7 +39,7 @@ The voice and Whisper run in your browser and use your processor, or your graphi
 python start.py --aligner
 ```
 
-This also installs PyTorch, a large download, and adds stable-ts to the choices under **I have a recording of this text**.
+This also installs PyTorch (6 GB on disk on Linux, less where there is no NVIDIA support) and adds stable-ts to the choices under **I have a recording of this text**.
 
 The server listens on this computer only. It has no sign-in check or rate limit, so do not put it on a public address.
 
