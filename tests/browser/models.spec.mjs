@@ -32,7 +32,7 @@ test("Kokoro makes a lesson and Whisper finds its sentences", async ({ page }) =
     const all = (name) => new Promise((resolve) => { const r = db.transaction(name).objectStore(name).getAll(); r.onsuccess = () => resolve(r.result); });
     const [lessons, audio] = [await all("lessons"), await all("audio")];
     db.close();
-    const bytes = audio[0] ? new Uint8Array(await audio[0].arrayBuffer()) : null;
+    const bytes = audio[0] ? new Uint8Array(audio[0].bytes) : null;
     let binary = "";
     if (bytes) for (let i = 0; i < bytes.length; i += 32768) binary += String.fromCharCode(...bytes.subarray(i, i + 32768));
     return { lessons, audio: btoa(binary) };

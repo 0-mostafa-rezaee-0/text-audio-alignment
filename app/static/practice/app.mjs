@@ -321,6 +321,7 @@ async function startLesson(lesson, audio, from) {
   const mine = { lesson, store: from, clips: new Map(), job: null, recordings: new Map(), recorder: null, dirty: false, unsaved: null, saving: Promise.resolve(), timer: 0, shown: -1 };
   current = mine;
   drawLesson();
+  for (const id of ["repeat", "next", "previous", "toggle"]) $(id).disabled = true; // until there is something to play
   go("practice");
   say("practice-status", "");
   $("practice-help").hidden = true;
@@ -466,6 +467,7 @@ function drawPlayer() {
   $("place").textContent = `${i + 1} / ${lesson.sentences.length}`;
   const sounding = player.status === "playing" || player.status === "waiting";
   $("toggle").textContent = sounding ? "Pause" : "Play";
+  $("repeat").disabled = $("next").disabled = $("toggle").disabled = false;
   $("previous").disabled = i === 0;
   const over = player.status === "done" && i === lesson.sentences.length - 1;
   $("next").textContent = over ? "Start over" : "Next";

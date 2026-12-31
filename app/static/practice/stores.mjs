@@ -39,8 +39,9 @@ export class DeviceStore {
     const tx = this.db.transaction(["lessons", "audio"], mode);
     const finished = new Promise((resolve, reject) => {
       tx.oncomplete = resolve;
-      tx.onabort = tx.onerror = () => reject(tx.error && tx.error.name === "QuotaExceededError"
-        ? new Error("this browser has no space left for the audio") : tx.error);
+      tx.onabort = () => reject(tx.error && tx.error.name === "QuotaExceededError"
+        ? new Error("this browser has no space left for the audio")
+        : new Error(`this browser could not save the lesson (${tx.error ? tx.error.name : "no reason given"})`));
     });
     return { lessons: tx.objectStore("lessons"), audio: tx.objectStore("audio"), finished };
   }
@@ -52,9 +53,9 @@ export class DeviceStore {
 
   async open(id) {
     const { lessons, audio } = await this.stores("readonly");
-    const [record, blob] = await Promise.all([request(lessons.get(id)), request(audio.get(id))]);
+    const [record, sound] = await Promise.all([request(lessons.get(id)), request(audio.get(id))]);
     if (!record) throw new Error("this lesson is no longer here");
-    return { lesson: checkLesson(record), audio: blob || null };
+    return { lesson: checkLesson(record), audio: sound ? new Blob([sound.bytes], { type: sound.type }) : null };
   }
 
   async create(lesson, blob = null) {
@@ -64,10 +65,12 @@ export class DeviceStore {
   }
 
   async put(lesson, blob = null) {
+    // Kept as plain bytes: some versions of Safari cannot store a Blob.
+    const sound = blob && { type: blob.type, bytes: await blob.arrayBuffer() };
     const { lessons, audio, finished } = await this.stores("readwrite");
     finished.catch(() => {}); // reported below
     lessons.put(structuredClone(lesson));
-    if (blob) audio.put(blob, lesson.id);
+    if (sound) audio.put(sound, lesson.id);
     await finished;
   }
 
