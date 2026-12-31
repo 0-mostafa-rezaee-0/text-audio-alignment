@@ -45,7 +45,7 @@ def split_sentences(text: str) -> list[tuple[int, int]]:
     """
     cuts: set[int] = set()
     for m in _SENTENCE_END.finditer(text):
-        word_start = text.rfind(" ", 0, m.start()) + 1
+        word_start = max(text.rfind(ch, 0, m.start()) for ch in " \n\t") + 1
         before = text[word_start:m.start()].lower().strip("\"'(“‘")
         if m.group().startswith(".") and len(m.group()) == 1 and (
             before in _ABBREVIATIONS or re.fullmatch(r"[a-z]", before or "")

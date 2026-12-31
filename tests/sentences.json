@@ -1,0 +1,12 @@
+[
+  {"text": "Hello there. How are you? I am fine!", "sentences": ["Hello there.", "How are you?", "I am fine!"]},
+  {"text": "Dr. Smith met J. Doe today. They talked.", "sentences": ["Dr. Smith met J. Doe today.", "They talked."]},
+  {"text": "She said \"stop.\" Then she left.", "sentences": ["She said \"stop.\"", "Then she left."]},
+  {"text": "It costs 3.50 dollars. Cheap.", "sentences": ["It costs 3.50 dollars.", "Cheap."]},
+  {"text": "First part\n\nSecond part", "sentences": ["First part", "Second part"]},
+  {"text": "We met\nDr. Lee there. Good.", "sentences": ["We met Dr. Lee there.", "Good."]},
+  {"text": "Mr. A is here (really!) and well... Yes.", "sentences": ["Mr. A is here (really!)", "and well...", "Yes."]},
+  {"text": "سلام؟ خوبی.", "sentences": ["سلام؟", "خوبی."]},
+  {"text": "No punctuation at all", "sentences": ["No punctuation at all"]},
+  {"text": "   ", "sentences": []}
+]

@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 from textalign.text import has_sentence_punctuation, normalize, split_sentences, tokenize
 
 
@@ -44,3 +47,11 @@ def test_tokens_keep_offsets_and_sentence_ids():
 def test_helpers():
     assert has_sentence_punctuation("a. b") and not has_sentence_punctuation("A B C")
     assert normalize("Don't!") == "dont"
+
+
+def test_same_sentences_as_the_practice_page():
+    """tests/web/practice_text.test.mjs checks the JavaScript against this file."""
+    cases = json.loads((Path(__file__).parent / "sentences.json").read_text(encoding="utf-8"))
+    for case in cases:
+        got = [" ".join(s.split()) for s in spans_text(case["text"])]
+        assert got == case["sentences"], case["text"]
