@@ -178,6 +178,63 @@ test("if the natural voice cannot be loaded, the device voice takes over", async
   await expect.poll(() => page.evaluate(() => window.said.length)).toBe(1);
 });
 
+// A stand-in for the model: a worker that "speaks" a tone for each sentence,
+// 150 ms apart, in the order the page asks for.
+const fakeWorker = `
+  let wanted = -1;
+  addEventListener("message", async ({ data }) => {
+    if (data.type === "first") { wanted = data.index; return; }
+    const left = new Set(data.sentences.keys());
+    while (left.size) {
+      await new Promise((r) => setTimeout(r, 150));
+      const index = [...left].find((i) => i >= wanted) ?? [...left][0];
+      left.delete(index);
+      const samples = Float32Array.from({ length: 2400 * (index + 1) }, (_, i) => 0.2 * Math.sin(i / 9));
+      postMessage({ type: "clip", index, samples }, [samples.buffer]);
+    }
+    postMessage({ type: "done" });
+  });`;
+
+test("practise while the voice is being made; the sound is saved with exact times", async ({ page }) => {
+  await page.route("**/ai-worker.mjs", (route) => route.fulfill({ contentType: "text/javascript", body: fakeWorker }));
+  await page.goto("/");
+  const text = Array.from({ length: 8 }, (_, i) => `This is sentence number ${i + 1}.`).join(" ");
+  await makeLesson(page, { text, voice: "af_heart" });
+  await page.locator("#sentences button").nth(5).click(); // not ready yet: it is made next
+  await expect(page.locator("#sentences button").nth(5)).toHaveClass(/played/);
+  await expect(page.locator("#practice-status")).toHaveText("");
+  await expect(place(page)).toHaveText("6 / 8");
+  await expect.poll(() => page.locator("#player").evaluate((a) => a.duration)).toBeCloseTo(0.6, 2);
+
+  await page.locator("#practice [data-back]").click();
+  await page.reload(); // now from the saved sound, without the worker
+  await page.unroute("**/ai-worker.mjs");
+  await page.route("**/ai-worker.mjs", (route) => route.abort());
+  await page.locator("#library .open").click();
+  await expect(place(page)).toHaveText("6 / 8");
+  await page.locator("#next").click();
+  await expect(page.locator("#sentences button").nth(6)).toHaveClass(/played/);
+  expect(await page.locator("#player").evaluate((a) => a.duration)).toBeCloseTo(0.7, 2);
+});
+
+test("on a small phone nothing is cut off", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phone sizes only");
+  await page.setViewportSize({ width: 340, height: 600 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Try the demo lesson" }).click();
+  await page.locator("#next").click();
+  await expect(place(page)).toHaveText("2 / 9");
+  await page.waitForTimeout(600);
+  for (const button of await page.locator(".deck button").all()) {
+    expect(await button.evaluate((b) => b.scrollWidth <= b.clientWidth + 1), await button.textContent()).toBe(true);
+  }
+  const line = await now(page).boundingBox();
+  const deck = await page.locator(".deck").boundingBox();
+  expect(line.y).toBeGreaterThanOrEqual(0);
+  expect(line.y + line.height).toBeLessThanOrEqual(deck.y + 1);
+  expect(deck.height).toBeLessThan(330);
+});
+
 test("a changed library file is refused", async ({ page }) => {
   await page.route("https://cdn.jsdelivr.net/**", (route) => route.fulfill({ body: "postMessage('evil')", contentType: "text/javascript", headers: { "Access-Control-Allow-Origin": "*" } }));
   await page.goto("/");

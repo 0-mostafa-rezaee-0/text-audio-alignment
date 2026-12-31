@@ -7,6 +7,7 @@
   {"text": "We met\nDr. Lee there. Good.", "sentences": ["We met Dr. Lee there.", "Good."]},
   {"text": "Mr. A is here (really!) and well... Yes.", "sentences": ["Mr. A is here (really!)", "and well...", "Yes."]},
   {"text": "سلام؟ خوبی.", "sentences": ["سلام؟", "خوبی."]},
+  {"text": "नमस्ते। आप कैसे हैं?", "sentences": ["नमस्ते।", "आप कैसे हैं?"]},
   {"text": "No punctuation at all", "sentences": ["No punctuation at all"]},
   {"text": "   ", "sentences": []}
 ]

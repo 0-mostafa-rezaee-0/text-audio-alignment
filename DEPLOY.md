@@ -53,7 +53,7 @@ That is all for an app without sign-in. For sign-in, do the Google steps below, 
 | Name | Needed for | Value |
 |------|------------|-------|
 | `GOOGLE_CLIENT_ID` | Sign-in, lessons in Drive | the web client ID, ending in `.apps.googleusercontent.com` |
-| `GOOGLE_API_KEY` | Also choosing another folder and taking files from Drive | the restricted API key |
+| `GOOGLE_API_KEY` | Also choosing another folder, taking files from Drive, and the word-level page's Drive panel | the restricted API key |
 | `GOOGLE_APP_ID` | The same | the project number |
 
 These are the only variables the site reads. They are visible in the page by design; the restrictions below are what protect them. With only the first one, sign-in works and the "from Drive" buttons are hidden.

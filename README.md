@@ -23,7 +23,7 @@ This repo has four parts:
 
 1. **New lesson:** paste your text and press **Make the lesson**. The first time, the page downloads the voice (92 MB, or about 115 MB with its engine). You can start as soon as the first sentence is ready.
 2. **Practise:** listen, say the sentence, then press **Repeat** or **Next**.
-3. **Come back:** your lessons and your place in them are kept, in this browser or, if you sign in with Google, in your own Drive for all your devices.
+3. **Come back:** your lessons and your place in them are kept, in this browser or, if you sign in with Google, in your own Drive for all your devices. Safari may clear a site's data after a week without a visit, so sign in there.
 
 **Try the demo lesson** needs no download and no sign-in.
 
@@ -40,7 +40,7 @@ This repo has four parts:
 
 **You have a recording of the text?** Choose **I have a recording of this text**. Whisper finds each sentence in it, in the browser. With `python start.py --aligner`, stable-ts on your own computer can do it instead.
 
-**Voices.** Six natural English voices (Kokoro), or the device's own voice, which starts at once and also speaks other languages. The device's voice takes over if the natural one cannot be loaded.
+**Voices.** Six natural English voices (Kokoro), or the device's own voice, which starts at once and also speaks other languages. Languages written without spaces between words, like Chinese and Japanese, are not supported. The device's voice takes over if the natural one cannot be loaded.
 
 ### Measured
 

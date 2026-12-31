@@ -11,14 +11,13 @@ import { Player } from "./player.mjs";
 import { canRecord, startRecording } from "./recorder.mjs";
 import { cut, encodeWav, joinClips } from "./sound.mjs";
 import { DeviceStore, DriveStore } from "./stores.mjs";
-import { MAX_SENTENCES, MAX_TEXT_CHARS, dirOf, lessonSentences, looksEnglish, titleFrom } from "./text.mjs";
+import { MAX_SENTENCES, MAX_RECORDING_CHARS, MAX_VOICE_CHARS, dirOf, lessonSentences, looksEnglish, titleFrom } from "./text.mjs";
 
 const $ = (id) => document.getElementById(id);
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const MAX_RECORDING_SECONDS = 30 * 60;
 const LANGUAGES = {
-  en: "English", ar: "Arabic", zh: "Chinese", nl: "Dutch", fr: "French", de: "German", hi: "Hindi", it: "Italian",
-  ja: "Japanese", ko: "Korean", fa: "Persian", pl: "Polish", pt: "Portuguese", ru: "Russian", es: "Spanish", tr: "Turkish", ur: "Urdu",
+  en: "English", ar: "Arabic", nl: "Dutch", fr: "French", de: "German", hi: "Hindi", it: "Italian", ko: "Korean", fa: "Persian", pl: "Polish", pt: "Portuguese", ru: "Russian", es: "Spanish", tr: "Turkish", ur: "Urdu",
 };
 
 const deviceStore = new DeviceStore();
@@ -52,6 +51,7 @@ function show(view) {
   for (const id of ["home", "create", "practice"]) $(id).hidden = id !== view;
   if (view !== "practice") leavePractice();
   window.scrollTo(0, 0);
+  $(view).querySelector("h1").focus({ preventScroll: true }); // tells screen readers where they are
 }
 
 // Each view is an address (#new, #practice), so the phone's back button works.
@@ -204,8 +204,9 @@ async function submitLesson(ev) {
   const sentences = lessonSentences($("text").value);
   const language = $("language").value;
   if (!sentences.length) return say("create-status", "Paste some text first.", true);
-  if ($("text").value.length > MAX_TEXT_CHARS || sentences.length > MAX_SENTENCES) {
-    return say("create-status", `That is long for one lesson. Keep it under ${MAX_SENTENCES} sentences and ${MAX_TEXT_CHARS} characters.`, true);
+  const longest = soundChoice() === "recording" ? MAX_RECORDING_CHARS : MAX_VOICE_CHARS;
+  if ($("text").value.length > longest || sentences.length > MAX_SENTENCES) {
+    return say("create-status", `That is long for one lesson. Keep it under ${MAX_SENTENCES} sentences and ${longest} characters.`, true);
   }
   const title = $("title").value.trim() || titleFrom(sentences);
   say("create-status", "");
@@ -227,6 +228,9 @@ async function finishCreating(lesson, audio) {
   const saved = await attempt("create-status", () => to.create(lesson, audio));
   $("make").disabled = false;
   if (!saved || to !== store()) return;
+  // Ask the browser not to clear this site's data when space gets short.
+  if (to === deviceStore && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  const elsewhere = $("create").hidden; // the user went on with something else
   $("lesson-form").reset();
   pickedAudio = null;
   $("picked-audio").textContent = "";
@@ -234,6 +238,7 @@ async function finishCreating(lesson, audio) {
   $("gpu").checked = settings.gpu;
   say("create-status", "");
   refreshForm();
+  if (elsewhere) return refreshLibrary();
   await startLesson(saved, audio, to);
 }
 
@@ -271,7 +276,7 @@ async function lessonFromRecording({ title, sentences, language }) {
     creating = null;
     const lesson = createLesson({ title, sentences, language, times: answer.times });
     await finishCreating(lesson, new Blob([file], { type: file.type || "audio/mpeg" }));
-    if (answer.matched < 0.6 && current) {
+    if (answer.matched < 0.6 && current && current.lesson.title === title) {
       say("practice-status", `Only ${Math.round(answer.matched * 100)}% of the words were heard in the recording, so some sentences may start or stop in the wrong place.`, true);
     }
   } catch (err) {
@@ -313,7 +318,7 @@ const player = new Player({
 
 async function startLesson(lesson, audio, from) {
   closeLesson();
-  const mine = { lesson, store: from, clips: new Map(), job: null, recordings: new Map(), recorder: null, dirty: false, saving: Promise.resolve(), timer: 0, shown: -1 };
+  const mine = { lesson, store: from, clips: new Map(), job: null, recordings: new Map(), recorder: null, dirty: false, unsaved: null, saving: Promise.resolve(), timer: 0, shown: -1 };
   current = mine;
   drawLesson();
   go("practice");
@@ -384,8 +389,18 @@ async function makeVoice(mine) {
   if (!finished || !alive()) return;
   const { samples, times } = joinClips(lesson.sentences.map((_, i) => mine.clips.get(i)), VOICE_RATE);
   setTimes(lesson, times);
-  const blob = new Blob([encodeWav(samples, VOICE_RATE)], { type: "audio/wav" });
-  mine.saving = mine.saving.then(() => attempt("practice-status", () => mine.store.attachAudio(lesson, blob)));
+  mine.unsaved = new Blob([encodeWav(samples, VOICE_RATE)], { type: "audio/wav" });
+  saveSound(mine);
+}
+
+// Save the finished voice with the lesson. If the Google sign-in has run out,
+// it is kept and saved after the next one.
+function saveSound(mine) {
+  mine.saving = mine.saving.then(async () => {
+    if (!mine.unsaved || (mine.store === driveStore && !account.session)) return;
+    const saved = await attempt("practice-status", () => mine.store.attachAudio(mine.lesson, mine.unsaved));
+    if (saved) mine.unsaved = null;
+  });
 }
 
 function useDeviceVoice(message) {
@@ -659,7 +674,7 @@ const account = new Account(window.APP_CONFIG, {
     if (driveStore) { // the same user, after the sign-in had ended
       driveStore.session = now.session;
       driveStore.folderId = now.folder.id;
-      if (current && current.store === driveStore) { current.dirty = true; saveNow(); }
+      if (current && current.store === driveStore) { current.dirty = true; saveNow(); saveSound(current); }
     } else driveStore = new DriveStore(window.DriveCore, now.session, now.folder.id);
     drawFolder();
     refreshLibrary();

@@ -3,7 +3,7 @@
 
 // Sentence rules are the same as in src/textalign/text.py; both are tested
 // against tests/sentences.json.
-const END = ".!?؟۔…";
+const END = ".!?؟۔।…";
 const CLOSERS = "\"'”’)]}»";
 const ABBREVIATIONS = new Set([
   "mr", "mrs", "ms", "dr", "prof", "sr", "jr", "st", "vs", "etc",
@@ -13,8 +13,11 @@ const ABBREVIATIONS = new Set([
 const inClass = (chars) => chars.replace(/[\]\\^-]/g, "\\$&");
 const SENTENCE_END = new RegExp(`[${inClass(END)}]+[${inClass(CLOSERS)}]*(?=\\s|$)`, "g");
 
-export const MAX_TEXT_CHARS = 20000;
-export const MAX_SENTENCES = 400;
+// 12,000 characters are about 13 minutes of speech, or 38 MB of sound. That
+// stays under the 50 MB that one audio file may have.
+export const MAX_VOICE_CHARS = 12000;
+export const MAX_RECORDING_CHARS = 40000;
+export const MAX_SENTENCES = 600;
 
 // Text copied from an AI chat is usually Markdown. Drop the marks that would
 // be read aloud, and make every heading and list item a paragraph of its own.

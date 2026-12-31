@@ -11,8 +11,8 @@ import re
 from dataclasses import dataclass
 
 # Sentence-ending marks: Latin, Arabic/Persian question mark, Urdu full stop,
-# ellipsis character.
-_END = ".!?؟۔…"
+# Hindi danda, ellipsis character.
+_END = ".!?؟۔।…"
 # Closing quotes and brackets that may follow the end mark.
 _CLOSERS = "\"'”’)]}»"
 

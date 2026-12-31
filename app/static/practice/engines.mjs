@@ -102,7 +102,7 @@ export function speakWithDevice(text, { rate, language }, onEnd, onError) {
   let stopped = false;
   utterance.onend = () => { if (!stopped) onEnd(); };
   utterance.onerror = (ev) => { if (!stopped) onError(new Error(`the device voice stopped (${ev.error})`)); };
-  synth.cancel();
+  if (synth.speaking || synth.pending) synth.cancel();
   synth.speak(utterance);
   speakWithDevice.last = utterance; // Chrome drops the events of a collected utterance
   return () => { stopped = true; synth.cancel(); };
