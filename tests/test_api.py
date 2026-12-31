@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -8,10 +9,32 @@ client = TestClient(app)
 DATA = Path(__file__).resolve().parent.parent / "data"
 
 
-def test_health_and_page():
-    assert client.get("/api/health").json()["status"] == "ok"
-    page = client.get("/")
-    assert page.status_code == 200 and "Text-audio alignment" in page.text
+def test_health_and_pages():
+    health = client.get("/api/health").json()
+    assert health["status"] == "ok" and isinstance(health["stable_ts"], bool)
+    assert "<title>Speaking practice</title>" in client.get("/").text
+    assert "Text-audio alignment" in client.get("/aligner.html").text
+
+
+def test_page_files_are_served_as_the_browser_needs_them():
+    """Module scripts only run with a JavaScript type; the header allows several cores."""
+    for path in ("/practice/app.mjs", "/practice/ai-worker.mjs", "/drive-core.js"):
+        res = client.get(path)
+        assert res.status_code == 200 and "javascript" in res.headers["content-type"], path
+        assert res.headers["document-isolation-policy"] == "isolate-and-credentialless"
+    assert client.get("/demo/lesson.json").json()["format"] == "speaking-lesson"
+    assert client.get("/demo/lesson.mp3").headers["content-type"] == "audio/mpeg"
+
+
+def test_every_file_the_pages_name_exists():
+    static = DATA.parent / "app" / "static"
+    for page in ("index.html", "aligner.html"):
+        for name in re.findall(r'(?:src|href)="(?!https?:|data:|\./")([^"#]+)"', (static / page).read_text(encoding="utf-8")):
+            assert (static / name).is_file(), f"{page}: {name}"
+    app = (static / "practice" / "app.mjs").read_text(encoding="utf-8")
+    ids = set(re.findall(r'id="([^"]+)"', (static / "index.html").read_text(encoding="utf-8")))
+    used = set(re.findall(r'\$\("([^"]+)"\)', app)) | set(re.findall(r'(?:say|attempt)\("([^"]+)"', app))
+    assert used and used <= ids, used - ids
 
 
 def test_sample_endpoints():
