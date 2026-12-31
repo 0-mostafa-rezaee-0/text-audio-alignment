@@ -1,0 +1,5 @@
+Thank you for having me today. I'd like to tell you about a project that taught me a lot about working with other people.
+
+Last year, our team had to replace an old reporting tool that forty colleagues used every day. My job was to understand what they needed, so I spent the first week simply watching them work. I noticed that most of them only opened three of the twenty reports. That changed our plan completely. We built those three reports first, and people started using them after two weeks.
+
+What did I learn? Ask early, build small, and let the users show you what matters.

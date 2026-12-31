@@ -1,49 +1,76 @@
-# Text–Audio Forced Alignment
+# Speaking practice, and text–audio alignment
 
 [![tests](https://github.com/0-mostafa-rezaee-0/text-audio-alignment/actions/workflows/tests.yml/badge.svg)](https://github.com/0-mostafa-rezaee-0/text-audio-alignment/actions/workflows/tests.yml)
 
-**Task:** given an audio recording and its transcript, return the start and end time of each word (or phone).
+Paste your own text, for example an interview answer, and practise it out loud one sentence at a time. The app makes a natural voice for it, plays a sentence, stops, and waits for you to say it. Free, and everything runs on your own device.
 
-**Live demo (read-only):** https://text-audio-alignment.vercel.app
+**Start it on your computer** (needs Git and Python 3.10 or newer):
+
+```bash
+git clone https://github.com/0-mostafa-rezaee-0/text-audio-alignment && cd text-audio-alignment && python start.py
+```
+
+**Live site:** https://text-audio-alignment.vercel.app
+
+This repo has four parts:
+
+1. The **speaking-practice app**, a page that needs no server.
+2. A **word-level page** and the Python package `textalign`: upload audio and its transcript, get sentence and word times, watch each word light up, and export SRT, WebVTT or JSON.
+3. A short **timeline** of when forced alignment became usable by an ordinary engineer.
+4. A **demo notebook** that aligns one standard audio clip with its known transcript using the simplest tool available today.
+
+## Speaking practice
+
+1. **New lesson:** paste your text and press **Make the lesson**. The first time, the page downloads the voice (92 MB, or about 115 MB with its engine). You can start as soon as the first sentence is ready.
+2. **Practise:** listen, say the sentence, then press **Repeat** or **Next**.
+3. **Come back:** your lessons and your place in them are kept, in this browser or, if you sign in with Google, in your own Drive for all your devices. Safari may clear a site's data after a week without a visit, so sign in there.
+
+**Try the demo lesson** needs no download and no sign-in.
+
+| Control | Key | What it does |
+|---------|-----|--------------|
+| Repeat | `R` | Plays the sentence again |
+| Next / Previous | right / left arrow | Goes one sentence on or back and plays it |
+| Play / Pause | space | Pauses, goes on, or plays the sentence again |
+| Record me / Hear me | `V` / `B` | Records your voice for this sentence and plays it back. It is never uploaded or saved |
+| Speed | | 0.5x to 1.3x, with the same pitch |
+| Play each | | Once, or 2, 3 or 5 times |
+| Pause after each | | On: waits for you after every sentence. Off: plays the whole lesson |
+| Hide text | `H` | Blurs the text, so you listen first |
+
+**You have a recording of the text?** Choose **I have a recording of this text**. Whisper finds each sentence in it, in the browser. With `python start.py --aligner`, stable-ts on your own computer can do it instead.
+
+**Voices.** Six natural English voices (Kokoro), or the device's own voice, which starts at once and also speaks other languages. Languages written without spaces between words, like Chinese and Japanese, are not supported. The device's voice takes over if the natural one cannot be loaded.
+
+### Measured
+
+| What | Result | Where |
+|------|--------|-------|
+| Making the voice | 1.8 s of work per second of speech; first sentence after 4 s, or 8 s with the download on a fast line | Chrome on a GitHub test machine, 4 cores, no graphics card |
+| Finding sentences in a recording (Whisper base) | 4 s for 18 s of speech | the same |
+| Error of the sentence boundaries | at most 0.12 s | the same: Kokoro speech, 6 sentences, true times known |
+| Error on human speech | median 0.08 s; 96% of starts and 93% of ends within 0.25 s, the largest 1.4 s | 70 LibriSpeech sentences of one speaker, the same code and models in Node |
+
+The graphics-card option, a real phone and a real microphone have not been measured. On a phone, expect making the voice to take longer than on a computer; a lesson made on a computer and saved in Drive opens on the phone without making it again.
+
+How it works, the models and their licences: [`app/static/practice/`](app/static/practice/). Hosting on Vercel, Google sign-in and the environment variables: [DEPLOY.md](DEPLOY.md).
+
+## Word times and subtitles
+
+The page `/aligner.html` and the `textalign` command:
 
 ![The demo highlighting the current phrase and word while the clip plays](docs/demo.png)
-
-This repo has three parts:
-
-1. A **web app** (and Python package `textalign`): upload audio and its transcript, get sentence- and word-level times, watch the current sentence and word light up while the audio plays, and export SRT, WebVTT or JSON.
-2. A short **timeline** of when forced alignment became usable by an ordinary engineer.
-3. A **demo notebook** that aligns one standard audio clip with its known transcript using the simplest tool available today.
-
-## App
-
-What it does:
 
 - **Input:** an audio file (WAV, MP3, M4A, FLAC, ...) and the exact transcript, in any language Whisper supports.
 - **Alignment:** forced alignment with [stable-ts](https://github.com/jianfch/stable-ts) on a Whisper model (`tiny`, `base` or `small`; runs on CPU). No training.
 - **Sentences:** split from the transcript's punctuation (`. ! ? ؟ …`, abbreviations handled). Text with no punctuation is grouped into phrases at pauses.
 - **Playback:** the current sentence and word are highlighted as the audio plays; click any sentence to jump to it. Right-to-left text is shown right to left.
 - **Export:** sentence-level SRT and VTT, word-level SRT, full JSON.
-- **Language practice:** replay one sentence, previous/next sentence, playback speed from 0.5x to 1.25x, repeat a sentence, pause after each sentence (to repeat it aloud), and hide the text (to listen first).
+- **Google Drive** (with sign-in set up): take the text and audio from Drive and save the result there.
 
-### Sign in with Google and keep your recordings in Drive
+It needs the Python server with stable-ts (`python start.py --aligner`, then open http://localhost:8000/aligner.html). On a static host it shows one clip aligned earlier.
 
-With a Google client configured ([DEPLOY.md](DEPLOY.md)), the page has a **Your Google Drive** panel: sign in, create or choose a folder, pick a text file and an audio file, press **Align and save**, and reopen saved results later. Each user's files stay in their own Drive; the app asks only for the `drive.file` permission. Without that configuration the panel is hidden and nothing changes.
-
-### Practise with your own recording
-
-Choose your audio file, paste the exact words spoken in it (with punctuation, which is what splits the sentences) and press **Align**. Then:
-
-| Control | Key | What it does |
-|---------|-----|--------------|
-| Replay sentence | `R` | Plays the current sentence once and stops |
-| Previous / Next | left / right arrow | Jumps one sentence and plays on |
-| Play / pause | space | Pauses or resumes |
-| Speed | | Slower or faster, without changing the pitch in current browsers |
-| Repeat sentence | | Loops the current sentence until unticked |
-| Pause after each sentence | | Stops at the end of every sentence; press play for the next |
-| Hide text | | Blurs the transcript so you listen first, then check |
-
-Architecture: `src/textalign/` is the pipeline as a plain Python package (text splitting, aligner back-ends, mapping times back onto the user's words, export). `app/main.py` is a FastAPI layer over it, and `app/static/` is a single page in plain JavaScript with no build step. If the page is served without the Python API, it falls back to a read-only demo of the bundled clip.
+Architecture: `src/textalign/` is the pipeline as a plain Python package (text splitting, aligner back-ends, mapping times back onto the user's words, export). `app/main.py` is a FastAPI layer over it, and `app/static/` holds the pages in plain JavaScript with no build step.
 
 ### How it works
 
@@ -53,14 +80,16 @@ Architecture: `src/textalign/` is the pipeline as a plain Python package (text s
 4. **Group.** A sentence starts at its first word and ends at its last. If the text has no punctuation, words are grouped into phrases at pauses longer than 0.35 s.
 5. **Play and export.** In the browser, the current sentence and word are found by binary search on every animation frame and highlighted. Times are exported as SRT, WebVTT or JSON.
 
-### Run it locally
+### Install it yourself
+
+`start.py` does this for you. By hand, with conda:
 
 ```bash
 conda env create -f environment.yml      # or: conda env update -f environment.yml
 conda activate text-audio-alignment
 pip install -e .
 uvicorn app.main:app --reload
-# open http://127.0.0.1:8000 and press "Try the sample clip", then "Align"
+# open http://localhost:8000
 ```
 
 The first alignment downloads the Whisper model (about 75 MB for `tiny`, 140 MB for `base`).
@@ -71,11 +100,7 @@ Command line, without the web page:
 textalign data/sample.wav data/sample.txt --out outputs/ --model base
 ```
 
-Tests: `pytest` (fast, no model; also runs the Node tests in `tests/web/` if Node is installed) and `TEXTALIGN_SLOW=1 pytest tests/test_stable_ts.py` (real alignment).
-
-### Hosting
-
-The aligner needs PyTorch and a Whisper model, which is far beyond the size limit of a Vercel serverless function, so alignment runs on the user's computer. The page alone is served as static files (a `vercel.json` is included); there it shows the read-only demo, live at https://text-audio-alignment.vercel.app, and, once a Google client is configured, lets users practise results saved in their Drive. See [DEPLOY.md](DEPLOY.md).
+Tests: `pytest` (fast, no model; also runs the Node tests in `tests/web/` if Node is installed), `TEXTALIGN_SLOW=1 pytest tests/test_stable_ts.py` (real alignment), and the browser tests in [`tests/browser/`](tests/browser/).
 
 ## Perspective
 
@@ -159,21 +184,23 @@ text-audio-alignment/
 ├── README.md          # this file: app, timeline, demo
 ├── CLAUDE.md          # rules for Claude Code
 ├── STATUS.md          # what was run, what failed, what is unverified
-├── DEPLOY.md          # multi-user app: Google and Vercel setup
+├── DEPLOY.md          # your own computer, Vercel, Google sign-in
+├── start.py           # installs and starts the app with one command
 ├── pyproject.toml     # the textalign package and its `textalign` command
 ├── requirements.txt   # Python packages (pip)
 ├── environment.yml    # conda environment: python, ffmpeg + requirements.txt
 ├── vercel.json        # static hosting of the page
-├── scripts/           # Vercel build step for the Google settings
+├── scripts/           # Vercel build step; rebuild the demo lesson
 ├── .github/workflows/ # CI: runs the tests on every push
 ├── docs/              # screenshot used in this README
 ├── demo.ipynb
 ├── src/textalign/     # alignment pipeline: text, aligners, mapping, export
-├── app/               # FastAPI server (main.py) and the page (static/)
-├── tests/             # pytest suite
+├── app/               # FastAPI server (main.py) and the pages (static/)
+├── tests/             # Python, JavaScript and browser tests
 ├── data/
 │   ├── sample.wav     # LibriSpeech dev-clean utterance, CC BY 4.0
 │   ├── sample.txt     # exact transcript of the clip
+│   ├── demo_lesson.txt # text of the demo lesson
 │   └── SOURCES.md     # where the clip and transcript came from, license
 └── outputs/           # aligned words (json, srt)
 ```

@@ -9,13 +9,15 @@ then open http://127.0.0.1:8000 .
 
 from __future__ import annotations
 
+import importlib.util
 import json
+import mimetypes
 import os
 import shutil
 import tempfile
 from pathlib import Path
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
@@ -33,13 +35,31 @@ MODELS = ("tiny", "base", "small")
 ENGINES = ("stable-ts", "uniform")
 DEFAULT_ENGINE = os.environ.get("TEXTALIGN_ENGINE", "stable-ts")
 
+# Windows can have other types registered for these, and browsers then refuse
+# to run the page's modules.
+for _suffix in (".js", ".mjs"):
+    mimetypes.add_type("text/javascript", _suffix)
+
 app = FastAPI(title="Text-audio alignment", version=__version__)
+
+
+@app.middleware("http")
+async def isolate_page(request: Request, call_next):
+    """Let the browser use several processor cores for the models.
+
+    vercel.json sends the same header. Only Chromium browsers know it; others
+    ignore it and use one core. It does not touch the Google sign-in window.
+    """
+    response = await call_next(request)
+    response.headers["Document-Isolation-Policy"] = "isolate-and-credentialless"
+    return response
 
 
 @app.get("/api/health")
 def health() -> dict:
     return {"status": "ok", "version": __version__, "engines": ENGINES,
-            "models": MODELS, "default_engine": DEFAULT_ENGINE}
+            "models": MODELS, "default_engine": DEFAULT_ENGINE,
+            "stable_ts": importlib.util.find_spec("stable_whisper") is not None}
 
 
 # Public Google settings for the Drive mode (see DEPLOY.md); empty means off.

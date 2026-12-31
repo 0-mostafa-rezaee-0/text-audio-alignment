@@ -48,6 +48,23 @@ def audio_duration(audio_path: str) -> float:
     return float(json.loads(out.stdout)["format"]["duration"])
 
 
+def read_plain_wav(audio_path: str):
+    """Samples of a 16 kHz mono 16-bit WAV as a float array, else ``None``.
+
+    Whisper wants exactly this format, so such a file needs no ffmpeg.
+    """
+    try:
+        with wave.open(audio_path, "rb") as w:
+            if (w.getnchannels(), w.getsampwidth(), w.getframerate()) != (1, 2, 16000):
+                return None
+            data = w.readframes(w.getnframes())
+    except (wave.Error, EOFError):
+        return None
+    import numpy as np  # comes with stable-ts
+
+    return np.frombuffer(data, dtype="<i2").astype(np.float32) / 32768
+
+
 class UniformAligner:
     """Placeholder: spreads words evenly by character count. Not alignment."""
 
@@ -89,8 +106,11 @@ class StableTsAligner:
 
     def align(self, audio_path: str, text: str, language: str) -> AlignedWords:
         model = self._model()
+        samples = read_plain_wav(audio_path)
         with self._lock:  # one alignment at a time keeps memory predictable
-            result = model.align(audio_path, text, language=language)
+            result = model.align(audio_path if samples is None else samples, text, language=language)
+        if result is None:
+            raise ValueError("the text could not be matched to the audio")
         return [(w.word, float(w.start), float(w.end)) for w in result.all_words()]
 
 

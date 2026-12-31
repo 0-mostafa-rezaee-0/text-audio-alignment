@@ -93,7 +93,7 @@
     do {
       const params = new URLSearchParams({
         q, pageSize: "100", orderBy: "modifiedTime desc",
-        fields: "nextPageToken,files(id,name,modifiedTime)",
+        fields: "nextPageToken,files(id,name,modifiedTime,appProperties)",
       });
       if (pageToken) params.set("pageToken", pageToken);
       const data = await session.json(`${API}/files?${params}`);
@@ -191,18 +191,100 @@
     return record;
   }
 
-  async function saveResult(session, folderId, name, record) {
+  // Write a JSON file and its metadata in one request: a new file, or a new
+  // version of file `id`.
+  function writeJson(session, metadata, record, id = null) {
     const boundary = `textalign-${Math.random().toString(36).slice(2)}${Date.now()}`;
-    const metadata = {
-      name, parents: [fileId(folderId)], mimeType: "application/json",
-      appProperties: { textalign: "result" },
-    };
     const part = (value) => `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(value)}\r\n`;
-    return session.json(`${UPLOAD}/files?uploadType=multipart&fields=id,name`, {
-      method: "POST",
+    return session.json(`${UPLOAD}/files${id ? `/${fileId(id)}` : ""}?uploadType=multipart&fields=id,name`, {
+      method: id ? "PATCH" : "POST",
       headers: { "Content-Type": `multipart/related; boundary=${boundary}` },
       body: `${part(metadata)}${part(record)}--${boundary}--`,
     });
+  }
+
+  function saveResult(session, folderId, name, record) {
+    return writeJson(session, {
+      name, parents: [fileId(folderId)], mimeType: "application/json",
+      appProperties: { textalign: "result" },
+    }, record);
+  }
+
+  // ---- Practice lessons ----------------------------------------------------
+  // A lesson is a JSON file (text, times, progress) and, if it has sound, an
+  // audio file next to it. The numbers that the library list shows are also
+  // kept as file properties, so listing needs no downloads.
+
+  function lessonProperties({ total, done, position }) {
+    return { textalign: "lesson", total: String(total), done: String(done), position: String(position) };
+  }
+
+  const safeName = (title) => title.replace(/[\\/:*?"<>|\u0000-\u001f\s]+/g, " ").trim().slice(0, 80) || "Lesson";
+
+  async function uploadAudio(session, folderId, name, blob) {
+    if (blob.size > MAX_AUDIO_BYTES) throw new Error("the audio is larger than 50 MB");
+    const type = blob.type || "application/octet-stream";
+    const start = await session.request(`${UPLOAD}/files?uploadType=resumable&fields=id,name`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": type },
+      body: JSON.stringify({ name, parents: [fileId(folderId)], mimeType: type, appProperties: { textalign: "lesson-audio" } }),
+    });
+    const target = start.headers.get("Location") || "";
+    if (!target.startsWith(`${UPLOAD}/`)) throw new Error("Google Drive did not accept the upload");
+    return session.json(target, { method: "PUT", headers: { "Content-Type": type }, body: blob });
+  }
+
+  async function uploadLessonAudio(session, folderId, title, blob) {
+    const extension = /wav/.test(blob.type) ? ".wav" : "";
+    const file = await uploadAudio(session, folderId, `${safeName(title)} (audio)${extension}`, blob);
+    return { id: file.id };
+  }
+
+  // `numbers` is {total, done, position}. Returns the new record, with its id.
+  async function createLesson(session, folderId, lesson, numbers, audioBlob) {
+    const name = safeName(lesson.title);
+    const audio = audioBlob ? await uploadLessonAudio(session, folderId, lesson.title, audioBlob) : null;
+    const record = { ...lesson, id: "", audio };
+    const file = await writeJson(session, {
+      name: `${name}.lesson.json`, parents: [fileId(folderId)], mimeType: "application/json",
+      appProperties: lessonProperties(numbers),
+    }, record);
+    return { ...record, id: file.id };
+  }
+
+  function updateLesson(session, lesson, numbers) {
+    return writeJson(session, { appProperties: lessonProperties(numbers) }, { ...lesson, id: "" }, lesson.id);
+  }
+
+  async function listLessons(session, folderId) {
+    const files = await listFiles(session, `'${fileId(folderId)}' in parents and trashed = false ` +
+      "and appProperties has { key='textalign' and value='lesson' }");
+    const count = (v) => Math.max(0, Number.parseInt(v, 10) || 0);
+    return files.map(({ id, name, modifiedTime, appProperties: p = {} }) => ({
+      id, title: name.replace(/\.lesson\.json$/, ""), updated: modifiedTime || null,
+      total: count(p.total), done: count(p.done), position: count(p.position),
+    }));
+  }
+
+  // The record as it stands in Drive (the caller checks its shape) and its audio.
+  async function openLesson(session, id) {
+    const res = await session.request(`${API}/files/${fileId(id)}?alt=media`);
+    const record = await session.step(res.json());
+    const audio = record && record.audio ? (await downloadAudio(session, record.audio.id)).blob : null;
+    return { record: { ...record, id }, audio };
+  }
+
+  // To the Drive bin, where the user can still get it back.
+  async function trashLesson(session, id) {
+    const res = await session.request(`${API}/files/${fileId(id)}?alt=media`);
+    const record = await session.step(res.json().catch(() => null));
+    await patchFile(session, id, { trashed: true });
+    const audioId = record && record.audio && record.audio.id;
+    if (audioId) {
+      const meta = await session.json(`${API}/files/${fileId(audioId)}?fields=id,appProperties`);
+      // Only a copy this app made, never a recording the user picked.
+      if (meta.appProperties && meta.appProperties.textalign === "lesson-audio") await patchFile(session, audioId, { trashed: true });
+    }
   }
 
   // Read the two files, align them, and save the result next to them.
@@ -238,6 +320,7 @@
   const api = {
     SCOPE, FOLDER_MIME, DOC_MIME, SessionEnded, DriveError, createSession, getUser,
     findFolder, connectFolder, createFolder, listResults, alignAndSave, openResult, checkResult,
+    readText, downloadAudio, uploadLessonAudio, createLesson, updateLesson, listLessons, openLesson, trashLesson,
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.DriveCore = api;

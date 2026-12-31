@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -15,9 +18,53 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Install (without the Whisper aligner)
         run: pip install -e ".[app,dev]"
       - name: Run tests (the real-Whisper test is skipped)
         run: pytest -q
       - name: Check the front end parses
-        run: node --check app/static/app.js
+        run: for f in app/static/*.js app/static/practice/*.mjs; do node --check "$f"; done
+
+  # The practice page in Chrome (desktop and phone size) and WebKit (Safari's
+  # engine), with stand-ins for the voice, Google and Drive.
+  browser:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tests/browser
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps webkit
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: tests/browser/results
+          if-no-files-found: ignore
+
+  # The real Kokoro and Whisper models in Chrome. Runs on pull requests and
+  # prints what it measured; a slow or unreachable download does not fail the
+  # whole run.
+  models:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: tests/browser
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run test:models

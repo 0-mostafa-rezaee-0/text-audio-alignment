@@ -1,0 +1,74 @@
+{
+ "format": "speaking-lesson",
+ "version": 1,
+ "id": "",
+ "title": "Demo: tell me about a project",
+ "created": "2026-12-31T00:00:00.000Z",
+ "language": "en",
+ "voice": {
+  "engine": "kokoro",
+  "name": "af_heart"
+ },
+ "sentences": [
+  {
+   "text": "Thank you for having me today.",
+   "start": 0,
+   "end": 1.53
+  },
+  {
+   "text": "I'd like to tell you about a project that taught me a lot about working with other people.",
+   "start": 1.88,
+   "end": 5.95
+  },
+  {
+   "text": "Last year, our team had to replace an old reporting tool that forty colleagues used every day.",
+   "start": 6.3,
+   "end": 12.04
+  },
+  {
+   "text": "My job was to understand what they needed, so I spent the first week simply watching them work.",
+   "start": 12.39,
+   "end": 17.77
+  },
+  {
+   "text": "I noticed that most of them only opened three of the twenty reports.",
+   "start": 18.12,
+   "end": 22.130041666666667
+  },
+  {
+   "text": "That changed our plan completely.",
+   "start": 22.480041666666665,
+   "end": 24.280041666666666
+  },
+  {
+   "text": "We built those three reports first, and people started using them after two weeks.",
+   "start": 24.630041666666667,
+   "end": 29.270083333333332
+  },
+  {
+   "text": "What did I learn?",
+   "start": 29.620083333333334,
+   "end": 30.690083333333334
+  },
+  {
+   "text": "Ask early, build small, and let the users show you what matters.",
+   "start": 31.04008333333333,
+   "end": 34.67008333333333
+  }
+ ],
+ "progress": {
+  "position": 0,
+  "plays": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "updated": null
+ }
+}
