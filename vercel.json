@@ -2,6 +2,7 @@
   "buildCommand": "node scripts/make-config.js",
   "outputDirectory": "app/static",
   "framework": null,
+  "installCommand": "",
   "headers": [
     {
       "source": "/(.*)",
